@@ -16,16 +16,23 @@ const BASE_CLASSES =
 
 export default function BookInButton({
   className = "",
+  plan,
   children,
   ...rest
 }: {
   className?: string;
+  plan?: string;
   children?: React.ReactNode;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { openBooking } = useBooking();
 
   return (
-    <button type="button" onClick={openBooking} className={`${BASE_CLASSES} ${className}`.trim()} {...rest}>
+    <button
+      type="button"
+      onClick={() => openBooking(plan)}
+      className={`${BASE_CLASSES} ${className}`.trim()}
+      {...rest}
+    >
       {children ?? (
         <>
           Book your dive

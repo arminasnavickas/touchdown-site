@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { PricingTier } from "@/lib/content";
 
 type BookingContextValue = {
-  openBooking: () => void;
+  openBooking: (initialPlan?: string) => void;
 };
 
 const BookingContext = createContext<BookingContextValue | null>(null);
@@ -47,10 +47,12 @@ function PlanDropdown({
   options,
   value,
   onChange,
+  hasError = false,
 }: {
   options: string[];
   value: string;
   onChange: (value: string) => void;
+  hasError?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -68,11 +70,15 @@ function PlanDropdown({
 
   return (
     <div ref={rootRef} className="relative">
-      <input type="hidden" name="plan" value={value} required />
       <button
         type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-invalid={hasError}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue transition focus:border-cta focus:outline-none md:text-base"
+        className={`flex w-full items-center justify-between rounded-[6px] border px-4 py-3 font-switzer text-lg text-dark-ocean-blue transition focus:border-cta focus:outline-none md:text-base ${
+          hasError ? "border-red-500" : "border-dark-ocean-blue/20"
+        }`}
       >
         <span className={value ? "" : "text-dark-ocean-blue/40"}>
           {value || "Select a plan"}
@@ -80,11 +86,16 @@ function PlanDropdown({
         <ChevronIcon className={`size-4 shrink-0 text-dark-ocean-blue/50 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-60 overflow-y-auto rounded-[6px] border border-dark-ocean-blue/20 bg-white shadow-lg">
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-60 overflow-y-auto rounded-[6px] border border-dark-ocean-blue/20 bg-white shadow-lg"
+        >
           {options.map((option) => (
             <button
               key={option}
               type="button"
+              role="option"
+              aria-selected={option === value}
               onClick={() => {
                 onChange(option);
                 setOpen(false);
@@ -105,6 +116,21 @@ function PlanDropdown({
 const REG_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSeLflS2sBceVDsR2B4_4VRgN_iqx2HtrAVhc9URAxFJJ05RDQ/viewform";
 
+function buildRegFormUrl(fields: {
+  name: string;
+  startDate: string;
+  email: string;
+  telegram: string;
+}) {
+  const url = new URL(REG_FORM_URL);
+  url.searchParams.set("usp", "pp_url");
+  if (fields.name.trim()) url.searchParams.set("entry.2107417858", fields.name.trim());
+  if (fields.startDate.trim()) url.searchParams.set("entry.438478263", fields.startDate.trim());
+  if (fields.email.trim()) url.searchParams.set("entry.222202314", fields.email.trim());
+  if (fields.telegram.trim()) url.searchParams.set("entry.374251501", fields.telegram.trim());
+  return url.toString();
+}
+
 export default function BookingProvider({
   children,
   tiers,
@@ -115,20 +141,35 @@ export default function BookingProvider({
   const planOptions = tiers.map((tier) => `${tier.name} \u2014 ${tier.duration} \u2014 ${tier.price}`);
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [name, setName] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [selectedPlan, setSelectedPlan] = useState("");
+  const [telegram, setTelegram] = useState("");
+  const [email, setEmail] = useState("");
+  const [planError, setPlanError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [countdown, setCountdown] = useState(3);
 
-  const openBooking = () => {
+  const regFormUrl = buildRegFormUrl({ name, startDate, email, telegram });
+
+  const openBooking = (initialPlan?: string) => {
     setSubmitted(false);
-    setSelectedPlan("");
+    setSubmitting(false);
+    setName("");
+    setStartDate("");
+    setSelectedPlan(initialPlan && planOptions.includes(initialPlan) ? initialPlan : "");
+    setTelegram("");
+    setEmail("");
+    setPlanError("");
+    setSubmitError("");
     setOpen(true);
   };
   const close = () => setOpen(false);
-  const goToRegForm = () => {
-    window.open(REG_FORM_URL, "_blank", "noopener,noreferrer");
-    close();
+  const goBack = () => {
+    setSubmitted(false);
+    setSubmitError("");
   };
-  const goBack = () => setSubmitted(false);
 
   // Lock background scroll while open; restore on close. `overflow:
   // hidden` alone doesn't prevent touch-scrolling on iOS Safari, so we pin
@@ -171,25 +212,59 @@ export default function BookingProvider({
   }, [open]);
 
   useEffect(() => {
-    if (!submitted) return;
+    if (!open || !submitted) return;
     setCountdown(3);
     const interval = setInterval(() => {
       setCountdown((c) => {
         if (c <= 1) {
           clearInterval(interval);
-          goToRegForm();
+          // Navigate in the same tab so browser popup blockers never intercept
+          // the async redirect after the countdown.
+          window.location.assign(regFormUrl);
           return 0;
         }
         return c - 1;
       });
     }, 1000);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitted]);
+  }, [open, submitted, regFormUrl]);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    if (!selectedPlan) {
+      setPlanError("Please select a plan.");
+      return;
+    }
+
+    setPlanError("");
+    setSubmitError("");
+    setSubmitting(true);
+
+    try {
+      const response = await fetch("/api/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          startDate,
+          plan: selectedPlan,
+          telegram: telegram.trim(),
+          email: email.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        setSubmitError(payload?.error || "Could not save your booking. Please try again.");
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Network error while saving your booking. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -236,13 +311,15 @@ export default function BookingProvider({
                     Next, complete our registration form so we have everything we
                     need before your first session.
                   </p>
-                  <button
-                    type="button"
-                    onClick={goToRegForm}
-                    className="w-full rounded-[6px] bg-cta px-8 py-4 font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue"
+                  <a
+                    href={regFormUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={close}
+                    className="w-full rounded-[6px] bg-cta px-8 py-4 text-center font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue"
                   >
                     Continue
-                  </button>
+                  </a>
                   <button
                     type="button"
                     onClick={goBack}
@@ -260,8 +337,11 @@ export default function BookingProvider({
                     type="text"
                     name="name"
                     required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    disabled={submitting}
                     placeholder="Name"
-                    className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none md:text-base"
+                    className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
                   />
                   <div className="flex flex-col gap-1.5">
                     <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
@@ -271,14 +351,30 @@ export default function BookingProvider({
                       type="date"
                       name="startDate"
                       required
-                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none md:text-base"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      disabled={submitting}
+                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
                       Choose your plan
                     </label>
-                    <PlanDropdown options={planOptions} value={selectedPlan} onChange={setSelectedPlan} />
+                    <PlanDropdown
+                      options={planOptions}
+                      value={selectedPlan}
+                      hasError={Boolean(planError)}
+                      onChange={(value) => {
+                        setSelectedPlan(value);
+                        setPlanError("");
+                      }}
+                    />
+                    {planError && (
+                      <p role="alert" className="font-switzer text-sm text-red-600">
+                        {planError}
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
@@ -288,8 +384,11 @@ export default function BookingProvider({
                       type="tel"
                       name="telegram"
                       required
+                      value={telegram}
+                      onChange={(e) => setTelegram(e.target.value)}
+                      disabled={submitting}
                       placeholder="+44 00-0000-00000"
-                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none md:text-base"
+                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -300,15 +399,32 @@ export default function BookingProvider({
                       type="email"
                       name="email"
                       required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={submitting}
                       placeholder="example@mail.com"
-                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none md:text-base"
+                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
                     />
                   </div>
+                  {submitError && (
+                    <div role="alert" className="rounded-[6px] border border-red-200 bg-red-50 p-3 font-switzer text-sm text-red-700">
+                      <p>{submitError}</p>
+                      <a
+                        href={regFormUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block font-medium underline hover:text-red-900"
+                      >
+                        Continue directly to the registration form &rarr;
+                      </a>
+                    </div>
+                  )}
                   <button
                     type="submit"
-                    className="mt-2 w-full rounded-[6px] bg-cta px-8 py-4 font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue"
+                    disabled={submitting}
+                    className="mt-2 w-full rounded-[6px] bg-cta px-8 py-4 font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Submit
+                    {submitting ? "Submitting\u2026" : "Submit"}
                   </button>
                 </form>
               )}

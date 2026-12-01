@@ -125,6 +125,7 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
           scrolled past by the time a comparing eye reaches the CTA row.
           Same button, same copy, same size - just quietly brighter. */}
       <BookInButton
+        plan={`${tier.name} \u2014 ${tier.duration} \u2014 ${tier.price}`}
         data-fab-avoid
         aria-label={`Book your dive — ${tier.name}`}
         className={`w-full ${!tier.bonus && tier.goodFor ? "" : "mt-auto"} ${
