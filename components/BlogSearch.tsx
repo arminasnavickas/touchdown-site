@@ -54,7 +54,7 @@ export default function BlogSearch({ posts }: { posts: BlogPost[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex shrink-0 items-center gap-2 font-switzer text-xs font-medium uppercase tracking-[0.2em] text-dark-ocean-blue/45 transition hover:text-cta md:text-sm"
+        className="group flex shrink-0 items-center gap-2 font-switzer text-meta font-medium uppercase tracking-[0.14em] text-dark-ocean-blue/50 transition hover:text-cta"
       >
         <SearchIcon className="size-4 transition group-hover:text-cta" />
         <span className="hidden sm:inline">Search articles</span>
@@ -67,16 +67,16 @@ export default function BlogSearch({ posts }: { posts: BlogPost[] }) {
             className="absolute inset-0 bg-dark-ocean-blue/50 backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-lg bg-white shadow-xl">
-            <div className="flex items-center gap-3 border-b border-dark-ocean-blue/10 px-5 py-4">
-              <SearchIcon className="size-5 shrink-0 text-dark-ocean-blue/40" />
+          <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-surface bg-white shadow-xl">
+            <div className="flex items-center gap-3 border-b border-dark-ocean-blue/[0.08] px-5 py-3.5">
+              <SearchIcon className="size-4 shrink-0 text-dark-ocean-blue/40" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles…"
-                className="w-full bg-transparent font-switzer text-lg font-light text-dark-ocean-blue placeholder:text-dark-ocean-blue/35 focus:outline-none"
+                className="w-full bg-transparent font-switzer text-body font-light text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:outline-none"
               />
               <button
                 type="button"
@@ -91,7 +91,7 @@ export default function BlogSearch({ posts }: { posts: BlogPost[] }) {
             {query.trim() && (
               <div className="max-h-[60vh] overflow-y-auto">
                 {results.length === 0 ? (
-                  <p className="px-5 py-8 text-center font-switzer text-base font-light text-dark-ocean-blue/50">
+                  <p className="px-5 py-8 text-center font-switzer text-body font-light text-dark-ocean-blue/50">
                     No articles match &ldquo;{query}&rdquo;.
                   </p>
                 ) : (
@@ -104,11 +104,11 @@ export default function BlogSearch({ posts }: { posts: BlogPost[] }) {
                           className="group flex flex-col gap-1 px-5 py-4 transition hover:bg-dark-ocean-blue/[0.03]"
                         >
                           {post.category && (
-                            <span className="font-switzer text-[11px] font-semibold uppercase tracking-[0.2em] text-cta">
+                            <span className="font-switzer text-micro font-medium uppercase tracking-[0.14em] text-cta">
                               {post.category}
                             </span>
                           )}
-                          <span className="font-switzer text-base font-light text-dark-ocean-blue transition group-hover:text-cta">
+                          <span className="font-switzer text-body font-light text-dark-ocean-blue transition group-hover:text-cta">
                             {post.title}
                           </span>
                         </Link>

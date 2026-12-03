@@ -1,6 +1,3 @@
-import BookInButton from "./BookInButton";
-import { Clock } from "lucide-react";
-import Blob from "./Blob";
 import type { ScheduleDay } from "@/lib/content";
 
 // Day type is inferred from the label text rather than added as a new CMS
@@ -16,17 +13,29 @@ function dayTypeInfo(label: string) {
     return { word: "WATER", accentClass: "text-aquatic" };
   }
   if (normalized.includes("dry")) {
-    return { word: "DRY", accentClass: "text-white" };
+    return { word: "DRY", accentClass: "text-white/85" };
   }
   return { word: "REST", accentClass: "text-white/40" };
 }
 
-// Derived, not new data - a 3-letter abbreviation ("SAT", "SUN"...) pulled
-// from the existing day field so the row reads as a real weekly timeline
-// (SAT / WATER, SUN / WATER, MON / DRY...) instead of a full day name
-// sitting above the type as a small caption.
-function dayAbbrev(day: string) {
-  return day.trim().slice(0, 3).toUpperCase();
+function splitTimeRange(range: string): [string, string | null] {
+  const parts = range.split(/\s*[-–]\s*/).filter(Boolean);
+  if (parts.length >= 2) return [parts[0].trim(), parts[1].trim()];
+  return [range.trim(), null];
+}
+
+function TimeRangeText({ range }: { range: string }) {
+  const [start, end] = splitTimeRange(range);
+  if (!end) return <>{start}</>;
+  return (
+    <>
+      <span>{start}</span>
+      <span aria-hidden className="mx-1 opacity-45">
+        –
+      </span>
+      <span>{end}</span>
+    </>
+  );
 }
 
 export default function TrainingRhythm({
@@ -56,19 +65,8 @@ export default function TrainingRhythm({
     // moved down to match.
     <section
       id="schedule"
-      className="relative flex flex-col items-center gap-8 px-6 py-[40px] md:gap-10 md:px-16 md:py-16 scroll-mt-20"
+      className="relative flex flex-col items-center gap-8 px-6 py-[40px] md:gap-10 md:px-16 md:py-16 scroll-mt-28"
     >
-      {/* Bottom-left now (was bottom-center, before that dead-center) -
-          bled downward past this section's own bottom edge into Water Day
-          Schedule below, same seam-bleed treatment as the other blobs on
-          this page (Blob's -z-10 keeps it behind that section's own
-          content regardless of DOM order - see Blob.tsx). overflow-hidden
-          dropped since it's crossing the section boundary. Water Day
-          Schedule's own blob sits at its top-right, so this stays clear of
-          it rather than the two overlapping at bottom-center. opacity-40
-          stacks on top of Blob's own baked-in 60%-alpha fill (~24%
-          effective). */}
-      <Blob className="bottom-[-120px] left-6 h-[360px] w-[360px] opacity-30" />
       <div>
         <div className="relative z-10 flex flex-col items-center gap-3 text-center">
           {/* "The training system · Part 01" kicker removed - this section
@@ -95,7 +93,7 @@ export default function TrainingRhythm({
           most prominent text in the row (per design feedback: the type is
           the actionable information, the day name is just an index into
           the week). */}
-      <div className="relative z-10 w-full max-w-3xl divide-y divide-white/10 border-y border-white/10">
+      <div className="relative z-10 w-full max-w-3xl divide-y divide-white/10">
         {days.map(({ day, label, time }, i) => {
           const info = dayTypeInfo(label);
           return (
@@ -106,57 +104,52 @@ export default function TrainingRhythm({
                   card grid here. */}
               <div
                 data-fab-avoid
-                className="flex flex-row items-center justify-between gap-4 px-4 py-5 transition-colors duration-300 [@media(hover:hover)]:hover:bg-white/[0.03] sm:gap-6 sm:px-6 sm:py-4"
+                className="flex flex-row items-center justify-between gap-4 px-4 py-4 transition-colors duration-300 [@media(hover:hover)]:hover:bg-white/[0.03] sm:grid sm:grid-cols-[150px_110px_1fr] sm:items-center sm:gap-6 sm:px-6 sm:py-5"
               >
-                {/* Day abbreviation + type now read as one horizontal
-                    timeline pairing ("SAT WATER") rather than a small
-                    caption stacked above a large word - the day itself
-                    becomes a graphic element, tabular and thin, instead of
-                    a UI label. */}
-                <div className="flex items-baseline gap-3 sm:gap-5">
-                  <span className="font-switzer text-2xl font-extralight tabular-nums tracking-tight text-white/25 sm:text-4xl">
-                    {dayAbbrev(day)}
+                <div className="flex flex-col gap-1 sm:contents">
+                  <span className="font-switzer text-body font-medium tracking-tight text-white md:text-subhead">
+                    {day}
                   </span>
                   <span
-                    className={`font-switzer text-2xl font-medium tracking-tight sm:text-3xl ${info.accentClass}`}
+                    className={`font-switzer text-micro font-medium uppercase tracking-[0.14em] ${info.accentClass}`}
                   >
                     {info.word}
                   </span>
                 </div>
 
-                <div className="flex items-center">
+                <div className="flex items-center sm:justify-end">
                   {time ? (
-                    // A day with two separate sessions (e.g. a morning water
-                    // block plus an evening one) is stored as "A & B" in a
-                    // single time string. Both sessions render on one
-                    // nowrap line, joined by " | " - previously this split
-                    // on " & " and stacked each session on its own line to
-                    // dodge overflow on narrow phones (~320px), but that
-                    // read as two separate badges instead of one time
-                    // range; single line was chosen deliberately instead.
                     (() => {
-                      const sessions = time.split(" & ");
+                      const sessions = time.split(" & ").map((s) => s.trim()).filter(Boolean);
+                      const [primary, ...secondary] = sessions;
                       return (
-                        <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.08] bg-[linear-gradient(135deg,rgba(255,255,255,0.10)_0%,rgba(255,255,255,0.03)_100%)] px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_6px_24px_rgba(0,20,40,0.18)] [backdrop-filter:blur(12px)_saturate(125%)] font-switzer text-sm font-medium tracking-wide tabular-nums text-white sm:text-base">
-                          <Clock className="size-4 shrink-0" strokeWidth={1.5} />
-                          {sessions.join(" | ")}
-                        </span>
+                        <div className="flex flex-col items-end gap-0.5 sm:flex-row sm:items-baseline sm:gap-5">
+                          {primary && (
+                            <span className="inline-flex items-center whitespace-nowrap font-switzer text-body font-medium tracking-wide tabular-nums text-white md:text-subhead">
+                              <TimeRangeText range={primary} />
+                            </span>
+                          )}
+                          {secondary.map((session) => (
+                            <span
+                              key={session}
+                              className="inline-flex items-center whitespace-nowrap font-switzer text-meta font-light tracking-wide tabular-nums text-white/60 md:text-ui"
+                            >
+                              <TimeRangeText range={session} />
+                            </span>
+                          ))}
+                        </div>
                       );
                     })()
                   ) : (
-                    <span className="font-switzer text-sm text-white/40 sm:text-base">Rest &amp; recovery</span>
+                    <span className="font-switzer text-meta text-white/40 md:text-body">
+                      Rest &amp; recovery
+                    </span>
                   )}
                 </div>
               </div>
             </div>
           );
         })}
-      </div>
-
-      {/* "View full schedule" link removed - BOOK YOUR TRAINING is now the
-          section's only action. */}
-      <div className="relative z-10 flex items-center">
-        <BookInButton className="w-fit">Start training with us</BookInButton>
       </div>
     </section>
   );

@@ -23,7 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = metaDescription || fallbackSiteContent.metaDescription!;
 
   return {
-    metadataBase: new URL("https://touchdown-space.com"),
+    metadataBase: new URL("https://www.touchdownfreediving.com"),
+    alternates: {
+      canonical: "/",
+    },
     title: {
       default: title,
       template: "%s | Touchdown Freediving School",
@@ -48,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: "https://touchdown-space.com",
+      url: "https://www.touchdownfreediving.com",
       siteName: "Touchdown Freediving School",
       locale: "en_US",
       type: "website",

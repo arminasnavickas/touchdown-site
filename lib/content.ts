@@ -142,7 +142,7 @@ export const fallbackTeam: TeamMember[] = [
   {
     name: "Gus",
     image: "/images/team-gus.jpg",
-    role: "Founder · Instructor · Coach",
+    role: "Founder, Instructor & Coach",
     bio: "Founder of TOUCHDOWN. SSI, AIDA, and Molchanovs instructor, CMAS Instructor Trainer, competitive freediver.",
     fullBio: [
       "I didn't come to freediving from the water: I came to it from a welding job in grey, rainy England, feeling like there had to be more to life than that. A video of Guillaume Nery's \"Freefall\" was what pulled me in, and I never looked back. I left welding behind, moved to Sharm El Sheikh to learn from the best there, and built myself into an instructor, coach, and competitive freediver from scratch. Aside from World Championships, Vertical Blue in the Bahamas, the \"Wimbledon of Freediving\", was one of the proving grounds along the way.",
@@ -230,7 +230,7 @@ export const fallbackTeam: TeamMember[] = [
   {
     name: "Maksim Kalnibolotskii",
     image: "/images/team-maksim.jpg",
-    role: "Instructor · Competitive Freediver",
+    role: "Instructor & Competitive Freediver",
     bio: "TOUCHDOWN Instructor, Competitive freediver. YWS yoga instructor.",
     fullBio: [
       "I spent my entire childhood, up to age 17, at a dolphinarium in Crimea, where we swam with dolphins every single day. That was also where I was first introduced to freediving and yoga.",
@@ -286,7 +286,7 @@ export const fallbackTeam: TeamMember[] = [
   {
     name: "Denis",
     image: "/images/team-denis.jpg",
-    role: "Instructor · Athlete · Safety",
+    role: "Instructor, Athlete & Safety",
     bio: "Freediving instructor, competitive athlete, and safety diver with a taste for extreme sports and adventure.",
     fullBio: [
       "If I had to describe my life in two words, it would be: \"Everything happened.\"",
@@ -379,7 +379,7 @@ export const fallbackTeam: TeamMember[] = [
   {
     name: "Francesco",
     image: "/images/team-francesco.jpg",
-    role: "Physiotherapist · Osteopath · S&C Coach",
+    role: "Physiotherapist, Osteopath & S&C Coach",
     bio: "Physiotherapist, osteopath, and strength & conditioning coach specialized in freediver performance and recovery.",
     fullBio: [
       "I'm Francesco, an Italian physiotherapist, osteopath, and strength & conditioning coach with a passion for human performance. Ever since I began studying physiotherapy, I've been fascinated by the human body and the way it performs.",
@@ -428,7 +428,7 @@ export const fallbackTeam: TeamMember[] = [
   {
     name: "Piko",
     image: "/images/team-piko.jpg",
-    role: "Photographer · Visual Storyteller",
+    role: "Photographer & Visual Storyteller",
     bio: "Photographer & visual storyteller. Specialized in underwater photography and adventure sports. Freediver.",
     fullBio: [
       "Hello! I'm Eslam Piko, an underwater, event, wedding, and adventure photographer based in Egypt.",
@@ -469,7 +469,7 @@ export const fallbackTeam: TeamMember[] = [
   {
     name: "Francesca",
     image: "/images/team-francesca.jpg",
-    role: "Operations Manager · Athlete · Judge",
+    role: "Operations Manager, Athlete & Judge",
     bio: "In-land operations manager handling center organization and social media. Competitive athlete, safety freediver, and judge.",
     fullBio: [
       "My story with Dahab started three years ago, almost by chance. I was in Sharm El Sheikh for a training period at Freediving World, and during a trip I stopped for a day at the Blue Hole. On the way back I made a brief stop in town and that was enough to feel something I couldn't quite explain, but strong enough to make me promise myself I'd come back. So I did, a year later, staying for a full month. The problem is I never really left: I went back to Italy only to wrap up a few things and pack my bags, before moving here for good.",

@@ -17,8 +17,8 @@ export default function SectionKicker({
 }) {
   return (
     <p
-      className={`font-switzer text-xs font-semibold uppercase tracking-[0.25em] md:text-sm ${
-        tone === "white" ? "text-white" : "text-cta"
+      className={`font-switzer text-micro font-medium uppercase tracking-[0.16em] ${
+        tone === "white" ? "text-white/90" : "text-cta"
       } ${className}`}
     >
       {children}

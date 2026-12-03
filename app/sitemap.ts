@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getBlogPosts, getSiteContent } from "@/lib/content";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = "https://touchdown-space.com";
+  const base = "https://www.touchdownfreediving.com";
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

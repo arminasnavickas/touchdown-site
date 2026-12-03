@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: "Blog",
   description:
     "Training tips, Dahab guides, and stories from the Touchdown Freediving team.",
+  alternates: {
+    canonical: "/blog",
+  },
 };
 
 function formatDate(iso: string) {
@@ -62,13 +65,13 @@ export default async function BlogIndexPage({
     // stacked blocks.
     <main className="bg-[#F4F8FA]">
       <div className="mx-auto max-w-7xl px-6 pb-10 pt-16 text-center md:px-16 md:pb-14 md:pt-24">
-        <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
+        <p className="font-switzer text-micro font-medium uppercase tracking-[0.16em] text-cta">
           Blog
         </p>
         <h1 className="mx-auto mt-4 max-w-3xl font-switzer text-5xl font-extralight tracking-tight text-dark-ocean-blue sm:text-6xl md:text-7xl">
           Stories from below the surface.
         </h1>
-        <p className="mx-auto mt-5 max-w-xl font-switzer text-lg font-light leading-relaxed text-dark-ocean-blue/60 md:text-xl">
+        <p className="mx-auto mt-5 max-w-xl font-switzer text-subhead font-light leading-relaxed text-dark-ocean-blue/60">
           Training, technique, Dahab, and the people who make freediving what
           it is.
         </p>
@@ -81,7 +84,7 @@ export default async function BlogIndexPage({
           <div className="flex flex-1 items-center gap-x-7 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-x-9">
             <Link
               href="/blog"
-              className={`group relative shrink-0 py-1 font-switzer text-xs font-medium uppercase tracking-[0.2em] transition ${
+              className={`group relative shrink-0 py-1 font-switzer text-micro font-medium uppercase tracking-[0.14em] transition ${
                 !activeCategory
                   ? "text-dark-ocean-blue"
                   : "text-dark-ocean-blue/35 hover:text-dark-ocean-blue/70"
@@ -98,7 +101,7 @@ export default async function BlogIndexPage({
               <Link
                 key={cat}
                 href={`/blog?category=${encodeURIComponent(cat)}`}
-                className={`group relative shrink-0 py-1 font-switzer text-xs font-medium uppercase tracking-[0.2em] transition ${
+                className={`group relative shrink-0 py-1 font-switzer text-micro font-medium uppercase tracking-[0.14em] transition ${
                   activeCategory === cat
                     ? "text-dark-ocean-blue"
                     : "text-dark-ocean-blue/35 hover:text-dark-ocean-blue/70"
@@ -119,7 +122,7 @@ export default async function BlogIndexPage({
 
       {activeAuthor && (
         <div className="mx-auto max-w-7xl px-6 pt-6 md:px-16">
-          <p className="font-switzer text-sm font-light text-dark-ocean-blue/50">
+          <p className="font-switzer text-meta font-light text-dark-ocean-blue/50">
             Showing articles by{" "}
             <span className="text-dark-ocean-blue">{activeAuthor}</span>
             {" · "}
@@ -135,7 +138,7 @@ export default async function BlogIndexPage({
 
       <div className="mx-auto max-w-7xl px-6 pb-28 pt-10 md:px-16 md:pt-14">
         {posts.length === 0 ? (
-          <p className="text-center font-switzer text-xl font-light text-dark-ocean-blue/60">
+          <p className="text-center font-switzer text-subhead font-light text-dark-ocean-blue/60">
             No posts in this category yet.
           </p>
         ) : (
@@ -147,7 +150,7 @@ export default async function BlogIndexPage({
                 the old outlined button. */}
             <Reveal>
               <Link href={`/blog/${featured.slug}`} className="group mb-20 block md:mb-28">
-                <div className="relative aspect-video w-full overflow-hidden rounded-md">
+                <div className="relative aspect-video w-full overflow-hidden rounded-surface">
                   {featured.coverImage ? (
                     <FadeImage
                       src={featured.coverImage}
@@ -162,7 +165,7 @@ export default async function BlogIndexPage({
                   {featured.category && (
                     <>
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-dark-ocean-blue/70 to-transparent" />
-                      <span className="absolute bottom-4 left-4 font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:bottom-6 md:left-6 md:text-sm">
+                      <span className="absolute bottom-4 left-4 font-switzer text-micro font-medium uppercase tracking-[0.14em] text-cta md:bottom-6 md:left-6">
                         {featured.category}
                       </span>
                     </>
@@ -173,11 +176,11 @@ export default async function BlogIndexPage({
                     {featured.title}
                   </h2>
                   {featured.excerpt && (
-                    <p className="mt-5 max-w-2xl font-switzer text-lg font-light leading-relaxed text-dark-ocean-blue/60 md:text-xl">
+                    <p className="mt-5 max-w-2xl font-switzer text-body font-light leading-relaxed text-dark-ocean-blue/60 md:text-subhead">
                       {featured.excerpt}
                     </p>
                   )}
-                  <div className="mt-6 flex flex-wrap items-center gap-2 font-switzer text-xs uppercase tracking-wide text-dark-ocean-blue/40">
+                  <div className="mt-6 flex flex-wrap items-center gap-2 font-switzer text-meta font-light text-dark-ocean-blue/50">
                     {featuredAvatar && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={featuredAvatar} alt="" className="size-5 rounded-full object-cover" />
@@ -193,7 +196,7 @@ export default async function BlogIndexPage({
                       {estimateReadingTime(featured.body)} min read
                     </span>
                   </div>
-                  <span className="mt-6 flex w-fit items-center gap-1.5 font-switzer text-sm font-medium uppercase tracking-widest text-cta">
+                  <span className="mt-6 flex w-fit items-center gap-1.5 font-switzer text-ui font-medium text-cta">
                     Read article
                   </span>
                 </div>

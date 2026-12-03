@@ -12,11 +12,11 @@ export default async function PrivacyPage() {
   return (
     <main className="bg-[#F4F8FA]">
       <div className="mx-auto max-w-3xl px-6 pb-20 pt-28 md:px-16 md:pb-28 md:pt-36">
-        <p className="font-switzer text-base uppercase tracking-widest text-danish-blue">Legal</p>
+        <p className="font-switzer text-micro font-medium uppercase tracking-[0.14em] text-danish-blue">Legal</p>
         <h1 className="mt-2 font-switzer text-4xl font-light tracking-tight text-dark-ocean-blue md:text-6xl">
           Privacy Policy
         </h1>
-        <p className="mt-4 font-switzer text-lg font-light text-dark-ocean-blue/70">
+        <p className="mt-4 font-switzer text-ui font-light text-dark-ocean-blue/70">
           Last updated: {lastUpdated || "[date]"}
         </p>
 
@@ -29,7 +29,7 @@ export default async function PrivacyPage() {
               {section.body.map((paragraph, i) => (
                 <p
                   key={i}
-                  className="mb-4 font-switzer text-lg font-light leading-relaxed text-dark-ocean-blue/90"
+                  className="mb-4 font-switzer text-body font-light leading-relaxed text-dark-ocean-blue/90"
                 >
                   {paragraph}
                 </p>

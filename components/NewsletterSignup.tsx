@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CTA_SHAPE_CLASSES } from "@/lib/buttonStyles";
 
 // Brevo (Sendinblue) sign up form "Touchdown Footer Newsletter", list:
 // Newsletter. Posts straight to Brevo's hosted endpoint via a hidden
@@ -60,7 +61,7 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
             <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="font-switzer text-lg font-light text-white/80">
+        <p className="font-switzer text-body font-light text-white/80">
           You&rsquo;re on the list. Welcome aboard!
         </p>
       </div>
@@ -75,7 +76,7 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
         target={frameName}
         onSubmit={handleSubmit}
         noValidate
-        className={`flex w-full items-stretch gap-1.5 rounded-lg border bg-[linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02)_60%,rgba(0,191,255,0.02))] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] [backdrop-filter:blur(10px)] transition focus-within:border-aquatic/60 ${status === "error" ? "border-cta/70" : "border-white/10"}`}
+        className="flex w-full items-stretch gap-2"
       >
         <div className="flex min-w-0 flex-1">
           <label htmlFor={inputId} className="sr-only">
@@ -94,7 +95,9 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
             disabled={status === "submitting"}
             aria-invalid={status === "error"}
             aria-describedby={status === "error" ? errorId : undefined}
-            className="w-full min-w-0 rounded-md bg-transparent px-3.5 py-3 font-switzer text-base font-light text-white placeholder-white/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className={`w-full min-w-0 rounded-full bg-white/[0.06] px-5 py-3 font-switzer text-body font-light text-white placeholder-white/40 transition-colors focus:bg-white/[0.10] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+              status === "error" ? "ring-1 ring-cta/70" : ""
+            }`}
           />
         </div>
 
@@ -112,7 +115,7 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="shrink-0 rounded-md border border-white/15 bg-white/[0.08] [backdrop-filter:blur(8px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] px-5 py-3 sm:px-7 font-switzer text-base font-medium uppercase tracking-wide text-white transition-all duration-200 ease-out hover:bg-white/[0.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className={`${CTA_SHAPE_CLASSES} shrink-0 bg-white/[0.12] text-white hover:bg-cta hover:text-dark-ocean-blue disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {status === "submitting" ? "Sending…" : "Subscribe"}
         </button>
@@ -121,11 +124,11 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
         <iframe name={frameName} className="hidden" title="newsletter signup" />
       </form>
       {status === "error" && (
-        <p id={errorId} role="alert" className="font-switzer text-sm font-light text-cta">
+        <p id={errorId} role="alert" className="font-switzer text-meta font-light text-cta">
           Enter a valid email address.
         </p>
       )}
-      <p className="font-switzer text-sm font-light text-white/40">
+      <p className="font-switzer text-micro font-light text-white/40">
         No spam. Unsubscribe anytime.
       </p>
     </div>

@@ -18,7 +18,7 @@ const components: PortableTextComponents = {
           {children}
         </p>
       ) : (
-        <p className="mb-6 font-switzer text-lg font-light leading-relaxed text-dark-ocean-blue/90 break-words">
+        <p className="mb-6 font-switzer text-body font-light leading-relaxed text-dark-ocean-blue/90 break-words">
           {children}
         </p>
       ),
@@ -54,12 +54,12 @@ const components: PortableTextComponents = {
   },
   list: {
     bullet: ({ children }) => (
-      <ul className="mb-6 list-disc space-y-2 pl-6 font-switzer text-lg font-light text-dark-ocean-blue/90">
+      <ul className="mb-6 list-disc space-y-2 pl-6 font-switzer text-body font-light text-dark-ocean-blue/90">
         {children}
       </ul>
     ),
     number: ({ children }) => (
-      <ol className="mb-6 list-decimal space-y-2 pl-6 font-switzer text-lg font-light text-dark-ocean-blue/90">
+      <ol className="mb-6 list-decimal space-y-2 pl-6 font-switzer text-body font-light text-dark-ocean-blue/90">
         {children}
       </ol>
     ),
@@ -92,7 +92,8 @@ const components: PortableTextComponents = {
         <FadeImage
           src={src}
           alt={value?.alt || ""}
-          wrapperClassName="my-8 h-[320px] w-full rounded-lg md:h-[440px]"
+          sizes="(max-width: 767px) 92vw, 720px"
+          wrapperClassName="my-8 h-[320px] w-full rounded-surface md:h-[440px]"
           className="h-full w-full object-cover"
           style={{ objectPosition: position }}
         />

@@ -194,7 +194,8 @@ export default function Hero({
                       ? "/images/hero-mobile.jpg 800w, /images/hero.jpg 1600w"
                       : undefined
                   }
-                  sizes={isLocalHeroImage(src) ? "100vw" : undefined}
+                  sizes="100vw"
+                  srcWidths={[640, 960, 1280, 1600, 2000]}
                   alt="Freediver underwater in Dahab"
                   eager={i === 0}
                   wrapperClassName="absolute inset-0 h-[calc(100%+150px)]"
@@ -279,7 +280,7 @@ export default function Hero({
               scale is pushed everywhere else in the frame (gradient depth,
               negative space, the bottom anchor above) instead of the type
               itself. */}
-          <h1 className="font-switzer text-5xl font-extralight leading-[1.05] tracking-tight text-white md:text-8xl">
+          <h1 className="font-switzer text-5xl font-extralight leading-[1.05] tracking-tight text-white md:text-7xl lg:text-8xl">
             {mainLineLead}
             <br className="md:hidden" />
             {" "}
@@ -290,7 +291,7 @@ export default function Hero({
             once you subtract the section's own padding, so it was
             effectively unconstrained) - now wraps into a genuinely narrow,
             deliberate column instead of running edge to edge. */}
-        <Reveal delay={80} className="max-w-[280px] font-switzer text-[15px] font-light text-white/90 sm:max-w-sm md:max-w-xl">
+        <Reveal delay={80} className="max-w-[280px] font-switzer text-body font-light text-white/90 sm:max-w-sm md:max-w-xl">
           {subcopyLines.map((line, i) => (
             <p key={i}>
               {line}
@@ -302,7 +303,7 @@ export default function Hero({
             everywhere else the CTA appears (footer, pricing cards); this
             was the one spot still using the old generic label. */}
         <Reveal delay={160}>
-          <BookInButton className="w-fit">Book your first dive</BookInButton>
+          <BookInButton className="w-fit" />
         </Reveal>
       </div>
 
@@ -315,7 +316,7 @@ export default function Hero({
         <div
           role="tablist"
           aria-label="Hero image slides"
-          className="absolute bottom-[180px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 md:bottom-[116px]"
+          className="absolute bottom-[180px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 md:bottom-[140px]"
         >
           {slides.map((_, i) => (
             <button

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Blob from "./Blob";
 import FadeImage from "./FadeImage";
-import { useLightbox } from "./LightboxContext";
 import type { TeamMember } from "@/lib/content";
 import Reveal from "./Reveal";
 import ArticleModal from "./ArticleModal";
 import { InstagramIcon, GlobeIcon } from "./SocialIcons";
+import { CARD_ACTION_CLASSES } from "@/lib/buttonStyles";
 
 // Per-member vertical crop offset for the hero photo (CSS object-position
 // Y%). Most source photos read fine cropped from the very top (0%, the
@@ -41,19 +41,17 @@ const DISPLAY_NAME_BY_NAME: Record<string, string> = {
   "Maksim Kalnibolotskii": "Maksim",
 };
 
-// Backdrop fill for members nudged down, sampled from the top edge of each
-// photo (left to right) so the gap above the picture blends in.
-const BACKDROP_BY_NAME: Record<string, string> = {
-  Ilia: "linear-gradient(to right, #e4e4e4, #dadada 50%, #c9c9c9)",
-  Denis: "linear-gradient(to right, #f5f5f5, #f2f2f2 50%, #ebebeb)",
-};
-
-const PHOTO_NUDGE_PX_BY_NAME: Record<string, { x: number; y: number }> = {
-  // Pixel nudges from the base crop. Positive x moves the picture right,
-  // positive y moves it down. Example: Gus: { x: 0, y: 24 },
-  "Maksim Kalnibolotskii": { x: 0, y: -40 },
-  Denis: { x: 0, y: 15 },
-  Ilia: { x: 0, y: 30 },
+// Percentage vertical focal positions for 2:3 fallback portraits inside the
+// 1:1 card frame so every team member's headroom and eye-line match across
+// rows without shifting the <img> via CSS translate (no gap/seam) and with
+// zero effect on pre-cropped 1:1 Sanity images.
+const CARD_POSITION_BY_NAME: Record<string, string> = {
+  Gus: "50% 21%",
+  Omar: "50% 25%",
+  Denis: "50% 16%",
+  Francesco: "50% 20%",
+  Piko: "50% 15%",
+  Francesca: "50% 20%",
 };
 
 // Per-member focal position for the PROFILE PANEL's hero image (separate
@@ -67,6 +65,16 @@ const PHOTO_NUDGE_PX_BY_NAME: Record<string, { x: number; y: number }> = {
 // member.imagePosition is used whenever a member has no entry here.
 const MODAL_IMAGE_POSITION_BY_NAME: Record<string, string> = {};
 
+function formatRole(raw: string): string {
+  const parts = raw
+    .split(/\s*·\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) return raw;
+  if (parts.length === 2) return `${parts[0]} & ${parts[1]}`;
+  return `${parts.slice(0, -1).join(", ")} & ${parts[parts.length - 1]}`;
+}
+
 function TeamCard({
   member,
   index,
@@ -76,7 +84,6 @@ function TeamCard({
   index: number;
   onOpen: (index: number) => void;
 }) {
-  const { openLightbox } = useLightbox();
   // Role line + short description. When a member has no role of their own,
   // the bio's first sentence ("Founder of TOUCHDOWN.") becomes the role
   // label and the rest of the bio is the description, so the card always
@@ -85,7 +92,8 @@ function TeamCard({
   const firstSentenceEnd = bioText.search(/[.!?](\s|$)/);
   const hasSentences = firstSentenceEnd > 0 && firstSentenceEnd < bioText.length - 1;
   const roleOverride = ROLE_OVERRIDE_BY_NAME[member.name];
-  const roleLine = roleOverride || member.role?.trim() || (hasSentences ? bioText.slice(0, firstSentenceEnd) : "");
+  const rawRoleLine = roleOverride || member.role?.trim() || (hasSentences ? bioText.slice(0, firstSentenceEnd) : "");
+  const roleLine = rawRoleLine ? formatRole(rawRoleLine) : "";
   const description = roleOverride || member.role?.trim()
     ? bioText
     : hasSentences
@@ -102,102 +110,82 @@ function TeamCard({
     // block below) - the floating Book/back-to-top stack was still landing
     // on the photo itself, since only the text portion opted out of the
     // overlap check.
-    <div data-fab-avoid className="group flex h-full w-full flex-col gap-3">
+    <div data-fab-avoid className="group flex h-full w-full flex-col gap-3.5">
       <button
         type="button"
-        onClick={() => openLightbox([member.image], 0)}
-        className="relative aspect-square w-full shrink-0 cursor-zoom-in isolate overflow-hidden rounded-md bg-[#f2f2f2]"
-        style={BACKDROP_BY_NAME[member.name] ? { background: BACKDROP_BY_NAME[member.name] } : undefined}
-        aria-label="View full image"
+        onClick={() => onOpen(index)}
+        className="relative aspect-square w-full shrink-0 cursor-pointer isolate overflow-hidden rounded-surface bg-[#f2f2f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta"
+        aria-label={`Meet ${member.name}`}
       >
         <FadeImage
           src={member.image}
           alt={member.name}
-          wrapperClassName="h-full w-full rounded-md"
+          sizes="(max-width: 1023px) 45vw, 23vw"
+          wrapperClassName="h-full w-full rounded-surface"
           // Several source photos (Gus, Omar, Denis) carry a thin dark strip
           // baked into their right edge. Rendering the image 8px wider than
           // its frame lets the frame's overflow-hidden clip that strip off.
-          className="h-full w-[calc(100%+8px)] max-w-none object-cover"
+          className="h-full w-[calc(100%+8px)] max-w-none object-cover brightness-[0.95] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           style={{
-            // Up nudges crop from the top via object-position. Down nudges
-            // translate the image; the frame's light backdrop fills the gap.
-            objectPosition: `calc(50% + ${(PHOTO_NUDGE_PX_BY_NAME[member.name]?.x ?? 0)}px) calc(0% + ${Math.min(PHOTO_NUDGE_PX_BY_NAME[member.name]?.y ?? 0, 0)}px)`,
-            translate: `0 ${Math.max(PHOTO_NUDGE_PX_BY_NAME[member.name]?.y ?? 0, 0)}px`,
+            objectPosition:
+              CARD_POSITION_BY_NAME[member.name] ??
+              (member.imagePosition && member.imagePosition !== "50% 50%"
+                ? member.imagePosition
+                : "50% 0%"),
           }}
         />
       </button>
 
-      <div className="flex flex-1 flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
         <div className="flex flex-col gap-1">
-          {/* Name is the primary text element right after the photo -
-              deliberately the largest, boldest-weight text on the card. */}
-          <p className="font-switzer text-2xl font-medium tracking-tight text-white md:text-3xl">
-            {DISPLAY_NAME_BY_NAME[member.name] ?? member.name}
-          </p>
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <p className="font-switzer text-subhead font-medium tracking-tight text-white sm:text-2xl md:text-3xl">
+              {DISPLAY_NAME_BY_NAME[member.name] ?? member.name}
+            </p>
+            {(member.instagram || member.website) && (
+              <div className="flex shrink-0 items-center gap-2 text-white/50 sm:gap-2.5">
+                {member.instagram && (
+                  <a
+                    href={member.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} on Instagram`}
+                    className="transition hover:text-cta [&_svg]:size-4 sm:[&_svg]:size-[18px]"
+                  >
+                    <InstagramIcon />
+                  </a>
+                )}
+                {member.website && (
+                  <a
+                    href={member.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} website`}
+                    className="transition hover:text-cta [&_svg]:size-4 sm:[&_svg]:size-[18px]"
+                  >
+                    <GlobeIcon />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
           {roleLine && (
-            <p className="font-switzer text-xs font-medium uppercase tracking-widest text-cta">
+            <p className="font-switzer text-micro font-medium leading-snug text-cta sm:text-meta">
               {roleLine}
             </p>
           )}
         </div>
-        {/* Depth records removed from the card (still passed into the
-            ArticleModal below via `stats`, so they remain fully visible in
-            each member's popup) - the grid now leads with name/role/bio
-            only, kept clean and scannable; performance data lives one tap
-            away in the detailed profile instead of competing with it here. */}
-        {/* Clamped to 2 lines (was the full bio, uncapped) - now that the
-            photo is the dominant element and taller, letting every card's
-            bio run to a different length made the grid's bottom edge
-            ragged; the popup is still one tap away for the rest. Width
-            capped to 90% so the paragraph doesn't stretch edge-to-edge
-            across the card. */}
-        <p className="line-clamp-3 w-[90%] font-switzer text-[15px] font-light leading-relaxed text-white/70">
+        <p className="line-clamp-3 font-switzer text-meta font-light leading-relaxed text-white/70 sm:text-body">
           {description}
         </p>
-        {/* Bottom action row - Instagram (secondary, left, muted) and Meet
-            (primary, right, cyan) now share one baseline. The left wrapper
-            always renders (even with no instagram/website) so
-            justify-between always has two flex children and Meet stays
-            pinned to the row's right edge. mt-6 gives guaranteed breathing
-            room above the row (was mt-auto, which had no room to push
-            against once the bio was clamped to 2 lines). The divider sits
-            below this row (border-b + pb-4) as the card's bottom edge,
-            instead of above it. */}
-        <div className="mt-auto flex items-center justify-between gap-4 border-b border-white/10 pb-4 pt-4">
-          {/* Meet is the one clear action: an outlined button on the left.
-              Instagram / website are secondary and shrink to small icon
-              links on the right. */}
+        <div className="mt-auto flex justify-end pt-1.5 sm:pt-2">
           <button
             type="button"
             onClick={() => onOpen(index)}
-            className="group/link order-2 flex shrink-0 items-center gap-2 rounded-md border border-white/[0.08] bg-[linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015)_60%,rgba(0,191,255,0.02))] px-4 py-2 font-switzer text-sm font-medium uppercase tracking-widest text-cta shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] [backdrop-filter:blur(8px)] transition hover:border-cta/30 hover:bg-white/[0.06]"
+            className={CARD_ACTION_CLASSES}
           >
-            Meet {member.name.split(" ")[0]}
+            <span>Meet {member.name.split(" ")[0]}</span>
           </button>
-          <div className="order-1 flex items-center gap-3 text-white/60">
-            {member.instagram && (
-              <a
-                href={member.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${member.name} on Instagram`}
-                className="transition hover:text-cta [&_svg]:size-6"
-              >
-                <InstagramIcon />
-              </a>
-            )}
-            {member.website && (
-              <a
-                href={member.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${member.name} website`}
-                className="transition hover:text-cta [&_svg]:size-6"
-              >
-                <GlobeIcon />
-              </a>
-            )}
-          </div>
         </div>
       </div>
     </div>
@@ -221,7 +209,7 @@ export default function MeetOurTeam({
     // intentional.
     <section
       id="team"
-      className="relative flex flex-col items-center gap-14 px-6 py-[40px] md:gap-16 md:px-16 scroll-mt-20"
+      className="relative flex flex-col items-center gap-14 px-6 py-[40px] md:gap-16 md:px-16 scroll-mt-28"
     >
       {/* Top-center, bled upward into Pricing above (same
           later-section-paints-on-top logic as the other seam blobs on this
@@ -233,25 +221,22 @@ export default function MeetOurTeam({
           strength, see WaterDaySchedule.tsx for the full 3-tier scale) so
           this reads the same as every other supporting-section glow
           instead of one step dimmer for no particular reason. */}
-      <Blob className="top-[-120px] left-1/2 h-[380px] w-[380px] -translate-x-1/2 opacity-40" />
+      <Blob
+        variant="ray"
+        depth="deep"
+        className="-top-28 left-[18%] h-[500px] w-[300px] md:h-[620px] md:w-[420px]"
+      />
       <Reveal>
-        {/* "The people / Behind the practice" (was "Meet the team") - an
-            eyebrow + statement pairing, matching the editorial masthead
-            used elsewhere on the page, framing this section as being about
-            credibility and experience before a single portrait is seen. */}
         <div className="relative z-10 flex max-w-2xl flex-col items-center gap-4 text-center">
-          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
-            The people
-          </p>
           <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
             Behind the practice
           </h2>
-          <p className="font-switzer text-[15px] font-light leading-relaxed text-white/70">
+          <p className="font-switzer text-body font-light leading-relaxed text-white/70">
             {kicker}
           </p>
         </div>
       </Reveal>
-      <div className="relative z-10 grid w-full grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative z-10 grid w-full grid-cols-2 gap-x-4 gap-y-8 md:gap-x-8 md:gap-y-12 lg:grid-cols-4">
         {members.map((member, i) => (
           <Reveal key={member.name} delay={i * 80} className="h-full">
             <TeamCard member={member} index={i} onOpen={setOpenIndex} />
@@ -273,9 +258,10 @@ export default function MeetOurTeam({
             imageSize: "tall",
             imagePosition:
               MODAL_IMAGE_POSITION_BY_NAME[members[openIndex].name] ??
-              members[openIndex].imagePosition ??
-              "center top",
-            subtitle: members[openIndex].role,
+              (members[openIndex].imagePosition && members[openIndex].imagePosition !== "50% 50%"
+                ? members[openIndex].imagePosition
+                : "center top"),
+            subtitle: members[openIndex].role ? formatRole(members[openIndex].role) : undefined,
             instagram: members[openIndex].instagram ?? undefined,
             // Bare values here (no leading "-") to match the popup's own
             // stat-grid convention - the card is what prepends the minus

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FadeImage from "@/components/FadeImage";
 import { getSiteContent } from "@/lib/content";
+import { PRIMARY_CTA_CLASSES } from "@/lib/buttonStyles";
 
 // This is a duplicate of app/(site)/not-found.tsx. Next.js always renders a
 // root-level not-found.tsx through the bare root layout (no matter what's
@@ -54,14 +55,14 @@ export default async function NotFound() {
 
       <div className="relative z-10 flex min-h-[500px] w-full items-center justify-start px-6 py-12 md:min-h-[700px] md:px-16">
         <div className="max-w-xl text-left">
-          <p className="font-switzer text-base uppercase tracking-widest text-white">
+          <p className="font-switzer text-micro font-medium uppercase tracking-[0.14em] text-white/70">
             404
           </p>
           <h1 className="mt-2 font-switzer text-4xl font-light tracking-tight text-white md:text-6xl">
             <span className="block">Looks like you&apos;ve</span>
             <span className="block">gone off the line.</span>
           </h1>
-          <p className="mt-4 max-w-md font-switzer text-lg font-light text-white/80 md:max-w-none">
+          <p className="mt-4 max-w-md font-switzer text-body font-light text-white/80 md:max-w-none">
             <span className="block">We couldn&apos;t find the page you were looking for.</span>
             <span className="block">It may have moved, or the link might be out of date.</span>
           </p>
@@ -69,7 +70,7 @@ export default async function NotFound() {
           <div className="mt-10 flex justify-start">
             <Link
               href="/"
-              className="rounded-[6px] bg-cta px-8 py-4 font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue"
+              className={PRIMARY_CTA_CLASSES}
             >
               Back to home
             </Link>

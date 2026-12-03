@@ -17,7 +17,7 @@ export default function Faq({
   return (
     <section
       id="faq"
-      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 scroll-mt-20"
+      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 scroll-mt-28"
     >
       {/* Top-left, bled upward into whichever section renders directly
           above (Reviews when siteContent.showReviews is on, Meet Our Team
@@ -27,7 +27,11 @@ export default function Faq({
           reason as the others: it was clipping the blur into a hard line
           right at the boundary. opacity-40 knocks it down from Blob's own
           baked-in 60% alpha (~24% effective). */}
-      <Blob className="top-[-120px] left-6 h-[380px] w-[380px] opacity-40" />
+      <Blob
+        variant="ray"
+        depth="deep"
+        className="-top-20 left-[6%] h-[480px] w-[280px] md:h-[600px] md:w-[400px]"
+      />
       {/* Whole section now lives inside one defined, centred content
           column (was two unconstrained w-full blocks stretching edge to
           edge across the section's own px-16 padding, which read as
@@ -36,98 +40,85 @@ export default function Faq({
           breakpoint, so they're never two different layouts stacked
           together. */}
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-10 md:max-w-4xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-start lg:gap-20">
-        {/* Centred header (was left-aligned) - it now sits inside the same
-            column as the accordion below it rather than the section's full
-            width, so centring it reads as intentional instead of floating
-            off to one side of a much wider row. */}
         <Reveal className="w-full lg:sticky lg:top-28">
-          <div className="flex w-full flex-col items-center gap-4 text-center lg:items-start lg:text-left">
-            <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
-              Before you dive
-            </p>
+          <div className="flex w-full flex-col items-center gap-3 text-center lg:items-start lg:text-left">
             <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
               FAQ
             </h2>
-            <p className="font-switzer text-[15px] font-light leading-relaxed text-white/70">
+            <p className="font-switzer text-body font-light leading-relaxed text-white/70">
               Everything you need to know before you dive.
             </p>
-            <div className="mt-6 hidden flex-col items-start gap-2 border-t border-white/10 pt-8 lg:flex">
-              <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta">
-                Still have questions?
-              </p>
+            <p className="mt-1 font-switzer text-ui font-light text-white/55">
+              Still have questions?{" "}
               <a
                 href={`mailto:${contactEmail}`}
-                className="font-switzer text-3xl font-light text-white transition hover:text-cta"
+                className="text-white/85 underline decoration-white/25 underline-offset-4 transition hover:text-cta hover:decoration-cta"
               >
-                Contact us
+                {contactEmail}
               </a>
-            </div>
+            </p>
           </div>
         </Reveal>
 
         {/* data-fab-avoid: same floating Book Now/back-to-top overlap issue
             fixed elsewhere (How It Works, Team, footer links) - the fixed
-            stack must never sit on top of these rows or the contact CTA
-            below them. */}
-        <div data-fab-avoid className="flex w-full flex-col">
-        {items.map((faq, i) => {
-          const isOpen = openIndex === i;
-          return (
-            <Reveal key={faq.question} delay={Math.min(i * 60, 300)}>
-              <div>
-                {/* Group label - only rendered above the first item of each
-                    group (the item before it has a different category, or
-                    this is the first item overall). Subtle: small, cyan,
-                    generously spaced, not a tab or a divider of its own. */}
-                {faq.category && faq.category !== items[i - 1]?.category && (
-                  <p
-                    className={`font-switzer text-xs font-semibold uppercase tracking-[0.3em] text-cta/70 ${
-                      i === 0 ? "pb-4" : "pb-4 pt-10 md:pt-12"
-                    }`}
-                  >
-                    {faq.category}
-                  </p>
-                )}
-                <div className={`${i === 0 ? "" : "border-t"} border-white/10`}>
-                  {/* Question number removed - text now sits flush at the
-                      row's left edge instead of past a number gutter.
-                      Generous vertical padding (was py-6) so each row reads
-                      as a substantial editorial line, not a cramped list
-                      item. items-start (not center) so the +/- stays
-                      aligned to the question's first line even if it wraps
-                      to two on mobile. */}
+            stack must never sit on top of these rows. */}
+        <div data-fab-avoid className="flex w-full flex-col gap-2.5">
+          {items.map((faq, i) => {
+            const isOpen = openIndex === i;
+            return (
+              <Reveal key={faq.question} delay={Math.min(i * 50, 250)}>
+                <div
+                  className={`rounded-surface transition-colors ${
+                    isOpen
+                      ? "bg-white/[0.06]"
+                      : "bg-white/[0.03] hover:bg-white/[0.05]"
+                  }`}
+                >
                   <button
+                    type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenIndex(isOpen ? null : i)}
-                    className="flex w-full items-start justify-between gap-4 py-6 text-left md:py-8"
+                    className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left md:px-6 md:py-5"
                   >
-                    <span className="font-switzer text-xl font-light text-white md:text-[19px]">
+                    <span className="font-switzer text-body font-normal leading-snug text-white md:text-subhead">
                       {faq.question}
                     </span>
-                    <span className="shrink-0 font-switzer text-2xl font-light leading-none text-cta">
-                      {isOpen ? "−" : "+"}
-                    </span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className={`size-4 shrink-0 transition-transform duration-200 ${
+                        isOpen
+                          ? "rotate-180 text-cta"
+                          : "text-white/50 group-hover:text-cta"
+                      }`}
+                    >
+                      <path
+                        d="M4 6l4 4 4-4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </button>
                   {isOpen && (
-                    // Left indent dropped along with the number column
-                    // above (was pl-11/md:pl-[60px] to sit under the
-                    // question text past the number) - now flush with the
-                    // question, still capped well short of full width so a
-                    // long answer stays comfortable to read.
-                    <div className="flex max-w-[820px] flex-col gap-5 pb-8 pr-4">
-                      {faq.highlight?.label && faq.highlight?.text && (
-                        <div className="flex flex-col gap-1 border-l-2 border-cta/60 pl-4">
-                          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-cta">
-                            {faq.highlight.label}
-                          </p>
-                          <p className="font-switzer text-lg font-medium leading-relaxed text-white md:text-xl">
-                            {faq.highlight.text}
-                          </p>
-                        </div>
+                    <div className="flex max-w-[820px] flex-col gap-3 px-5 pb-5 pr-8 md:px-6 md:pb-6 md:pr-12">
+                      {faq.highlight?.text && (
+                        <p className="font-switzer text-body font-medium leading-relaxed text-white">
+                          {faq.highlight.label ? (
+                            <span className="font-normal text-cta">
+                              {faq.highlight.label}:{" "}
+                            </span>
+                          ) : null}
+                          {faq.highlight.text}
+                        </p>
                       )}
                       {faq.answer.map((paragraph, pi) => (
                         <p
                           key={pi}
-                          className="font-switzer text-[15px] font-light leading-relaxed text-white/70"
+                          className="font-switzer text-body font-light leading-relaxed text-white/70"
                         >
                           {paragraph}
                         </p>
@@ -135,26 +126,9 @@ export default function Faq({
                     </div>
                   )}
                 </div>
-              </div>
-            </Reveal>
-          );
-        })}
-
-        {/* Local closing CTA - the global floating Book Now stack already
-            fades out around this section (data-fab-avoid above), so this
-            gives the FAQ its own understated next-step instead of leaving
-            visitors with no CTA at all once the fixed stack steps aside. */}
-        <div className="flex flex-col items-center gap-2 border-t border-white/10 pt-10 text-center lg:hidden">
-          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta">
-            Still have questions?
-          </p>
-          <a
-            href={`mailto:${contactEmail}`}
-            className="group/link flex items-center gap-2 font-switzer text-2xl font-light text-white transition hover:text-cta md:text-3xl"
-          >
-            Contact us
-          </a>
-        </div>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

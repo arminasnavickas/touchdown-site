@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Blob from "./Blob";
 import FadeImage from "./FadeImage";
 import ArticleModal from "./ArticleModal";
 import type { Review } from "@/lib/content";
+import { CARD_ACTION_CLASSES } from "@/lib/buttonStyles";
 
 // Was a bare "#FBBF24" typed twice below with no traceable source - now
 // named after the same rating-star token added to tailwind.config.ts. SVG
@@ -73,27 +75,28 @@ function ReviewCard({
     // different, self-contained job (quoting someone else's words, not
     // presenting the brand's own content).
     <div
-      className="flex h-full w-full flex-col gap-5 rounded-[6px] border border-white/10 p-7 [backdrop-filter:blur(12px)_saturate(125%)] transition duration-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_6px_24px_rgba(0,20,40,0.18)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_12px_40px_rgba(0,20,40,0.4)]"
-      style={{
-        backgroundImage:
-          "linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 50%, rgba(101,206,230,0.02) 100%)",
-      }}
+      onClick={overflows ? () => onOpen(index) : undefined}
+      className={`flex h-full w-full flex-col gap-4 rounded-surface bg-white/[0.04] p-6 transition-colors duration-200 ${
+        overflows ? "cursor-pointer hover:bg-white/[0.07]" : ""
+      }`}
     >
-      <div className="flex items-center gap-3.5 border-b border-white/10 pb-4">
+      <div className="flex items-center gap-3.5">
         <FadeImage
           src={review.image}
           alt={review.name}
+          sizes="64px"
+          srcWidths={[96, 192]}
           wrapperClassName="size-14 shrink-0 rounded-full"
           className="h-full w-full object-cover"
           style={{ objectPosition: review.imagePosition ?? "50% 50%" }}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="font-switzer text-lg font-normal leading-tight text-white">
+          <p className="truncate font-switzer text-subhead font-normal leading-tight text-white">
             {review.name}
           </p>
-          {review.role && (
-            <p className="font-switzer text-sm text-white/60">{review.role}</p>
-          )}
+          <p className="min-h-[18px] truncate font-switzer text-meta leading-snug text-white/60">
+            {review.role ?? ""}
+          </p>
           <div className="mt-1">
             <StarRating rating={review.rating} />
           </div>
@@ -101,31 +104,24 @@ function ReviewCard({
       </div>
       <p
         ref={quoteRef}
-        className="line-clamp-6 font-switzer text-[15px] font-light leading-relaxed text-white/70"
+        className="line-clamp-6 font-switzer text-body font-light leading-relaxed text-white/80"
       >
         {review.quote}
       </p>
       {overflows && (
         <button
           type="button"
-          onClick={() => onOpen(index)}
-          className="mt-auto w-fit self-end font-switzer text-sm font-medium text-cta transition hover:text-white"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen(index);
+          }}
+          className={`${CARD_ACTION_CLASSES} mt-auto self-end`}
         >
           Read more
         </button>
       )}
     </div>
   );
-}
-
-// Exact distance from the first card to its duplicate in the second set
-// (card widths plus every gap). scrollWidth / 2 is short by half a gap, which
-// showed up as a small jump at the loop point.
-function getLoopWidth(el: HTMLElement) {
-  const half = el.children.length / 2;
-  const a = el.children[0] as HTMLElement | undefined;
-  const b = el.children[half] as HTMLElement | undefined;
-  return a && b ? b.offsetLeft - a.offsetLeft : el.scrollWidth / 2;
 }
 
 export default function Reviews({
@@ -137,102 +133,57 @@ export default function Reviews({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const dragState = useRef({ startX: 0, startScrollLeft: 0, moved: false });
+  const dragState = useRef({ startX: 0, startScrollLeft: 0, moved: false, active: false, pointerId: 0 });
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [hovered, setHovered] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [inView, setInView] = useState(true);
-  const touching = useRef(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      threshold: 0.1,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Auto scroll marquee. The card list is rendered twice, so once scrollLeft
-  // passes the width of one full set it jumps back by that width and the loop
-  // is seamless. A float position is kept because browsers round scrollLeft,
-  // which would stall very slow speeds.
-  const paused = hovered || isDragging || openIndex !== null || reducedMotion || !inView;
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || paused || reviews.length < 2) return;
-    const SPEED = 40; // px per second
-    let pos = el.scrollLeft;
-    let last = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const dt = Math.min(now - last, 64);
-      last = now;
-      if (touching.current) {
-        pos = el.scrollLeft;
-      } else {
-        const loopWidth = getLoopWidth(el);
-        pos += (SPEED * dt) / 1000;
-        if (pos >= loopWidth) pos -= loopWidth;
-        el.scrollLeft = pos;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [paused, reviews.length]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     // Mouse only - click-and-drag scrolling is a desktop affordance (no
     // native way to grab-scroll with a mouse). Touch/pen pointers skip this
     // entirely and fall through to the browser's own native touch scrolling
-    // on the overflow-x-auto element below, which - unlike this custom
-    // pointer-capture drag - correctly lets a touch that turns out to be
-    // more vertical than horizontal keep scrolling the page instead of
-    // getting locked into this carousel.
+    // on the overflow-x-auto element below.
     if (e.pointerType !== "mouse") return;
     const el = scrollerRef.current;
     if (!el) return;
     if ((e.target as HTMLElement).closest("button, a")) return;
-    setIsDragging(true);
-    dragState.current = { startX: e.clientX, startScrollLeft: el.scrollLeft, moved: false };
-    el.setPointerCapture(e.pointerId);
+    dragState.current = { startX: e.clientX, startScrollLeft: el.scrollLeft, moved: false, active: true, pointerId: e.pointerId };
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!isDragging) return;
+    if (!dragState.current.active) return;
     const el = scrollerRef.current;
     if (!el) return;
     const delta = e.clientX - dragState.current.startX;
-    if (Math.abs(delta) > 4) dragState.current.moved = true;
-    el.scrollLeft = dragState.current.startScrollLeft - delta;
+    if (!dragState.current.moved && Math.abs(delta) > 4) {
+      dragState.current.moved = true;
+      setIsDragging(true);
+      el.setPointerCapture(dragState.current.pointerId);
+    }
+    if (dragState.current.moved) {
+      el.scrollLeft = dragState.current.startScrollLeft - delta;
+    }
   };
 
-  const endDrag = () => setIsDragging(false);
+  const endDrag = () => {
+    dragState.current.active = false;
+    setIsDragging(false);
+  };
 
   return (
     <section
       id="reviews"
-      className="relative flex flex-col items-center gap-12 overflow-hidden pb-[32px] pt-[64px] md:pb-[80px] md:pt-[96px] md:gap-24 scroll-mt-20"
+      className="relative flex flex-col items-center gap-12 overflow-x-clip pb-[32px] pt-[64px] md:pb-[80px] md:pt-[96px] md:gap-20 scroll-mt-28"
     >
+      <Blob
+        variant="ray"
+        depth="deep"
+        className="-top-24 right-[8%] h-[480px] w-[280px] md:h-[600px] md:w-[420px]"
+      />
       <div>
         <div className="relative z-10 flex flex-col items-center gap-4 px-6 text-center md:px-16">
-          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
-            The proof is in the pudding
-          </p>
-          <h2 className="font-switzer text-4xl font-extralight tracking-tight text-danish-blue md:text-6xl">
+          <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
             Reviews
           </h2>
-          <p className="font-switzer text-xl font-light text-danish-blue">
+          <p className="font-switzer text-body font-light leading-relaxed text-white/70">
             {subtitle}
           </p>
         </div>
@@ -245,35 +196,25 @@ export default function Reviews({
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerLeave={endDrag}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocus={() => setHovered(true)}
-          onBlur={() => setHovered(false)}
-          onTouchStart={() => (touching.current = true)}
-          onTouchEnd={() => setTimeout(() => (touching.current = false), 1500)}
-          className={`flex w-full gap-6 overflow-x-auto pb-16 pt-8 -mb-12 -mt-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-            isDragging ? "cursor-grabbing select-none" : "cursor-grab"
+          onClickCapture={(e) => {
+            if (dragState.current.moved) {
+              e.stopPropagation();
+              e.preventDefault();
+              dragState.current.moved = false;
+            }
+          }}
+          className={`flex w-full gap-6 overflow-x-auto px-6 pb-4 md:px-16 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            isDragging ? "cursor-grabbing select-none" : "cursor-grab snap-x snap-mandatory"
           }`}
         >
-          {/* Big featured testimonial removed - every review, including
-              what used to be reviews[0], now shows as an equal small card
-              in this scroller. Each card now scroll-reveals in with a
-              staggered delay via Reveal, same pattern as the pricing cards
-              (Pricing.tsx) - Reveal carries the sizing/shrink/snap classes
-              that used to live on the card's own div, and the card fills it
-              with h-full w-full instead. */}
-          {[...reviews, ...(reviews.length > 1 ? reviews : [])].map((review, i) => {
-            const isCopy = i >= reviews.length;
-            return (
-              <div
-                key={`${review.name}-${i}`}
-                className="h-full w-[85%] shrink-0 sm:w-[380px]"
-                aria-hidden={isCopy || undefined}
-              >
-                <ReviewCard review={review} index={i % reviews.length} onOpen={setOpenIndex} />
-              </div>
-            );
-          })}
+          {reviews.map((review, i) => (
+            <div
+              key={`${review.name}-${i}`}
+              className="flex w-[85%] shrink-0 snap-start sm:w-[380px]"
+            >
+              <ReviewCard review={review} index={i} onOpen={setOpenIndex} />
+            </div>
+          ))}
         </div>
       </div>
 

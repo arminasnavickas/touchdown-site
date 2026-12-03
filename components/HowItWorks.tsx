@@ -6,6 +6,7 @@ import { useLightbox } from "./LightboxContext";
 import ArticleModal from "./ArticleModal";
 import Reveal from "./Reveal";
 import type { HowItWorksStep } from "@/lib/content";
+import { CARD_ACTION_CLASSES } from "@/lib/buttonStyles";
 
 // Rewritten from four equal photo cards into a single numbered progression -
 // this is one of the page's three strongest moments, and "four cards in a
@@ -14,14 +15,10 @@ import type { HowItWorksStep } from "@/lib/content";
 // steps into one continuous line so the section reads as "we build
 // progression" at a glance, before a single word of copy is read, rather
 // than four separate, unrelated stops.
-// Image height and title size both step up across the sequence (01 -> 04) -
-// a literal typographic/photographic "growing" rhythm so the four steps
-// read as an escalation (knowledge -> application -> consistency -> depth)
-// rather than four identically-weighted stops. Numbers and the rail stay a
-// fixed size so the connecting line across the top never breaks. Mobile
-// gets its own (smaller-but-still-escalating) heights, not the desktop
-// values shrunk down.
-const IMAGE_HEIGHT_BY_INDEX = ["h-[140px] md:h-[160px]", "h-[160px] md:h-[185px]", "h-[180px] md:h-[210px]", "h-[200px] md:h-[240px]"];
+// Image containers use a consistent 5:4 ratio matching the 900x738 (1.22:1)
+// source photos; on md+ the progressive column widths (21fr -> 29.5fr) cause
+// both width and height to step up together from 01 -> 04. Numbers and the
+// rail stay a fixed size so the connecting line across the top never breaks.
 const TITLE_SIZE_BY_INDEX = ["text-2xl md:text-3xl", "text-2xl md:text-3xl", "text-2xl md:text-3xl", "text-2xl md:text-3xl"];
 // Desktop-only crop nudges so the default center-crop doesn't cut off
 // people's heads in these particular photos. md: prefix keeps mobile on
@@ -34,7 +31,7 @@ const TITLE_SIZE_BY_INDEX = ["text-2xl md:text-3xl", "text-2xl md:text-3xl", "te
 // whenever an index has no entry here (an inline style, so it would
 // otherwise always beat a Tailwind class regardless of the md: prefix) -
 // this array still wins when it has a value for that index.
-const OBJECT_POSITION_BY_INDEX = ["md:object-[center_35%]", "md:object-[center_25%]", "md:object-[center_75%]", ""];
+const OBJECT_POSITION_BY_INDEX = ["object-[center_35%]", "object-[center_25%]", "object-[center_75%]", "object-[center_25%]"];
 
 function ProgressionStep({
   index,
@@ -59,18 +56,15 @@ function ProgressionStep({
           into a vertical sequence. A filled dot sits on the rail directly
           under it on desktop so the four numbers read as beads threaded on
           one line. */}
-      <div className="relative flex w-12 shrink-0 flex-col items-center md:block md:w-auto md:h-[70px]">
-        {/* Small background swatch (matches the page's own navy) sits
-            directly behind the numeral only, painted above the rail below -
-            it lets the rail pass straight through each numeral's bounding
-            box without its stroke gaps (the loop of "0", etc.) showing the
-            line poking through the digit. The rail stays fully visible in
-            the space between steps; only the digits themselves mask it. */}
-        <span className="relative z-10 bg-body-navy pr-2 font-switzer text-4xl font-thin leading-none text-cta md:text-5xl md:text-[68px]">
+      <div className="relative flex w-12 shrink-0 flex-col items-center md:h-[70px] md:w-full md:flex-row md:items-center md:gap-4">
+        <span className="font-switzer text-4xl font-thin leading-none text-cta md:text-5xl md:text-[68px]">
           {number}
         </span>
         {index < 3 && (
-          <span aria-hidden className="mt-2 w-px flex-1 bg-gradient-to-b from-cta/30 to-cta/0 md:hidden" />
+          <>
+            <span aria-hidden className="mt-2 w-px flex-1 bg-gradient-to-b from-cta/30 to-cta/0 md:hidden" />
+            <span aria-hidden className="hidden h-px flex-1 bg-gradient-to-r from-cta/35 to-cta/10 md:block" />
+          </>
         )}
       </div>
 
@@ -82,12 +76,13 @@ function ProgressionStep({
         <button
           type="button"
           onClick={() => openLightbox([image], 0)}
-          className={`group relative w-full cursor-zoom-in overflow-hidden rounded-md ${IMAGE_HEIGHT_BY_INDEX[index]}`}
+          className="group relative aspect-[5/4] w-full cursor-zoom-in overflow-hidden rounded-surface"
           aria-label="View full image"
         >
           <FadeImage
             src={image}
             alt={title}
+            sizes="(max-width: 767px) 78vw, 26vw"
             wrapperClassName="h-full w-full"
             className={`h-full w-full object-cover ${OBJECT_POSITION_BY_INDEX[index]} transition-transform duration-500 ease-out group-hover:scale-105`}
             style={
@@ -98,7 +93,7 @@ function ProgressionStep({
           />
         </button>
 
-        <p className="line-clamp-3 font-switzer text-[15px] font-light leading-relaxed text-white/70">
+        <p className="line-clamp-3 font-switzer text-body font-light leading-relaxed text-white/70">
           {paragraphs[0]}
         </p>
 
@@ -106,7 +101,7 @@ function ProgressionStep({
           type="button"
           onClick={onReadMore}
           data-fab-avoid
-          className="group/link mt-auto flex w-fit shrink-0 items-center gap-2 self-end rounded-md border border-white/[0.08] bg-[linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015)_60%,rgba(0,191,255,0.02))] px-4 py-2 font-switzer text-sm font-medium uppercase tracking-widest text-cta shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] [backdrop-filter:blur(8px)] transition hover:border-cta/30 hover:bg-white/[0.06]"
+          className={`${CARD_ACTION_CLASSES} mt-auto self-end`}
         >
           Read more
         </button>
@@ -132,7 +127,7 @@ export default function HowItWorks({
     // it reads as a bigger beat than the supporting sections around it.
     <section
       id="courses"
-      className="relative flex flex-col items-center gap-14 overflow-hidden px-6 py-[40px] md:px-16 md:py-28 scroll-mt-20"
+      className="relative flex flex-col items-center gap-14 overflow-hidden px-6 py-[40px] md:px-16 md:py-28 scroll-mt-28"
     >
       {/* Glow removed - the numbered rail and photography carry this
           section on their own; the page's three deliberate glow moments are
@@ -143,13 +138,10 @@ export default function HowItWorks({
           steps below stay left-aligned internally; only this block moves. */}
       <Reveal className="w-full">
         <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center gap-3 text-center">
-          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
-            Our method
-          </p>
           <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
             {heading}
           </h2>
-          <p className="font-switzer text-[15px] font-light leading-relaxed text-white/70">
+          <p className="font-switzer text-body font-light leading-relaxed text-white/70">
             {subtitle}
           </p>
         </div>
@@ -159,15 +151,7 @@ export default function HowItWorks({
           Desktop: column widths widen step by step, paired with each step's
           own growing image/title, so the sequence reads as a genuine
           escalation left to right, not four equal boxes. */}
-      <div className="relative z-10 flex w-full flex-col gap-10 md:grid md:grid-cols-[21%_23.5%_26%_29.5%] md:gap-x-8 md:gap-y-0">
-        {/* The rail - a single line threaded behind all four numbers,
-            desktop only (mobile gets its own short per-step stem instead of
-            a line connecting a 2x2 grid, which had nothing meaningful to
-            connect once the steps wrapped). */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[34px] hidden h-px bg-gradient-to-r from-cta/0 via-cta/35 to-cta/0 md:block"
-        />
+      <div className="relative z-10 flex w-full flex-col gap-10 md:grid md:grid-cols-[21fr_23.5fr_26fr_29.5fr] md:gap-x-5 md:gap-y-0 lg:gap-x-8">
         {steps.map((step, i) => (
           <Reveal key={step.title} delay={i * 100} className="relative flex">
             <ProgressionStep {...step} index={i} onReadMore={() => setOpenStep(i)} />
@@ -179,10 +163,6 @@ export default function HowItWorks({
         <ArticleModal
           content={{
             title: steps[openStep].title,
-            // "01 · How it works" - carries the same step-numbering system
-            // from the card into its expanded state, so the two feel
-            // connected rather than the modal being a generic popup.
-            kicker: `${String(openStep + 1).padStart(2, "0")} · How it works`,
             image: steps[openStep].image,
             imagePositionClassName: OBJECT_POSITION_BY_INDEX[openStep],
             imagePosition: steps[openStep].imagePosition,

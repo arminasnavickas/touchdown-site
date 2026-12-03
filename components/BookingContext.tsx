@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { PricingTier } from "@/lib/content";
+import { CTA_SHAPE_CLASSES, PRIMARY_CTA_CLASSES } from "@/lib/buttonStyles";
 
 type BookingContextValue = {
   openBooking: (initialPlan?: string) => void;
@@ -43,12 +44,18 @@ function CheckSealIcon() {
   );
 }
 
+const LABEL_CLASS = "font-switzer text-meta font-medium text-dark-ocean-blue/75";
+const FIELD_CLASS =
+  "w-full rounded-control border border-transparent bg-dark-ocean-blue/[0.05] px-3.5 py-2.5 font-switzer text-body font-normal text-dark-ocean-blue placeholder:text-dark-ocean-blue/35 transition-colors hover:bg-dark-ocean-blue/[0.07] focus:border-cta focus:bg-white focus:outline-none disabled:opacity-60";
+
 function PlanDropdown({
+  id,
   options,
   value,
   onChange,
   hasError = false,
 }: {
+  id?: string;
   options: string[];
   value: string;
   onChange: (value: string) => void;
@@ -71,13 +78,14 @@ function PlanDropdown({
   return (
     <div ref={rootRef} className="relative">
       <button
+        id={id}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-invalid={hasError}
         onClick={() => setOpen((o) => !o)}
-        className={`flex w-full items-center justify-between rounded-[6px] border px-4 py-3 font-switzer text-lg text-dark-ocean-blue transition focus:border-cta focus:outline-none md:text-base ${
-          hasError ? "border-red-500" : "border-dark-ocean-blue/20"
+        className={`${FIELD_CLASS} flex items-center justify-between text-left ${
+          hasError ? "!border-red-500" : ""
         }`}
       >
         <span className={value ? "" : "text-dark-ocean-blue/40"}>
@@ -88,7 +96,7 @@ function PlanDropdown({
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-60 overflow-y-auto rounded-[6px] border border-dark-ocean-blue/20 bg-white shadow-lg"
+          className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-60 overflow-y-auto rounded-control bg-white py-1 shadow-xl ring-1 ring-dark-ocean-blue/10"
         >
           {options.map((option) => (
             <button
@@ -100,8 +108,8 @@ function PlanDropdown({
                 onChange(option);
                 setOpen(false);
               }}
-              className={`block w-full px-4 py-3 text-left font-switzer text-lg transition hover:bg-cta/10 md:text-base ${
-                option === value ? "bg-cta/15 text-dark-ocean-blue" : "text-dark-ocean-blue/80"
+              className={`block w-full px-3.5 py-2.5 text-left font-switzer text-body transition hover:bg-cta/10 ${
+                option === value ? "bg-cta/15 font-medium text-dark-ocean-blue" : "text-dark-ocean-blue/80"
               }`}
             >
               {option}
@@ -277,7 +285,7 @@ export default function BookingProvider({
           onClick={close}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white"
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-surface bg-white"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 h-0 overflow-visible">
@@ -291,77 +299,87 @@ export default function BookingProvider({
               </button>
             </div>
 
-            <div className="flex flex-col items-center gap-3 bg-dark-ocean-blue px-8 py-10">
+            <div className="flex flex-col items-center gap-2 bg-dark-ocean-blue px-8 py-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/logo-white.svg" alt="Touchdown" className="h-6 w-auto" />
+              <img src="/images/logo-white.svg" alt="Touchdown" className="h-5 w-auto" />
             </div>
 
-            <div className="px-8 py-8 md:px-10">
-              <h2 className="mb-6 text-center font-switzer text-3xl font-light tracking-tight text-dark-ocean-blue">
+            <div className="px-6 py-7 md:px-9 md:py-8">
+              <h2 className="mb-6 font-switzer text-2xl font-light tracking-tight text-dark-ocean-blue md:text-3xl">
                 Book your training
               </h2>
 
               {submitted ? (
-                <div className="flex flex-col items-center gap-6 py-4 text-center">
+                <div className="flex flex-col items-center gap-5 py-2 text-center">
                   <CheckSealIcon />
-                  <p className="font-switzer text-xl font-semibold uppercase tracking-wide text-dark-ocean-blue">
-                    Well done! Now fill up the reg.form
+                  <p className="font-switzer text-2xl font-light tracking-tight text-dark-ocean-blue">
+                    One quick step left
                   </p>
-                  <p className="font-switzer text-base font-light text-dark-ocean-blue/70">
-                    Next, complete our registration form so we have everything we
+                  <p className="font-switzer text-body font-light leading-relaxed text-dark-ocean-blue/70">
+                    Complete our short registration form so we have everything we
                     need before your first session.
                   </p>
-                  <a
-                    href={regFormUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={close}
-                    className="w-full rounded-[6px] bg-cta px-8 py-4 text-center font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue"
-                  >
-                    Continue
-                  </a>
-                  <button
-                    type="button"
-                    onClick={goBack}
-                    className="w-full rounded-[6px] border border-dark-ocean-blue/20 px-8 py-4 font-switzer text-base font-medium uppercase tracking-wide text-dark-ocean-blue transition hover:border-cta hover:text-cta"
-                  >
-                    Back
-                  </button>
-                  <p className="font-switzer text-sm text-dark-ocean-blue/50">
-                    You&rsquo;ll be automatically redirected in: ({countdown})
+                  <div className="flex w-full flex-col gap-2.5 pt-2">
+                    <a
+                      href={regFormUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={close}
+                      className={`${PRIMARY_CTA_CLASSES} w-full`}
+                    >
+                      Continue
+                    </a>
+                    <button
+                      type="button"
+                      onClick={goBack}
+                      className={`${CTA_SHAPE_CLASSES} w-full bg-dark-ocean-blue/[0.06] text-dark-ocean-blue/80 hover:bg-dark-ocean-blue/[0.12] hover:text-dark-ocean-blue`}
+                    >
+                      Back
+                    </button>
+                  </div>
+                  <p className="font-switzer text-micro text-dark-ocean-blue/50">
+                    Redirecting automatically in {countdown}s
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    disabled={submitting}
-                    placeholder="Name"
-                    className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
-                  />
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
+                    <label htmlFor="booking-name" className={LABEL_CLASS}>
+                      Name
+                    </label>
+                    <input
+                      id="booking-name"
+                      type="text"
+                      name="name"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      disabled={submitting}
+                      placeholder="Your name"
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="booking-date" className={LABEL_CLASS}>
                       Preferred start date
                     </label>
                     <input
+                      id="booking-date"
                       type="date"
                       name="startDate"
                       required
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
                       disabled={submitting}
-                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
+                      className={FIELD_CLASS}
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
-                      Choose your plan
+                    <label htmlFor="booking-plan" className={LABEL_CLASS}>
+                      Course package
                     </label>
                     <PlanDropdown
+                      id="booking-plan"
                       options={planOptions}
                       value={selectedPlan}
                       hasError={Boolean(planError)}
@@ -371,16 +389,17 @@ export default function BookingProvider({
                       }}
                     />
                     {planError && (
-                      <p role="alert" className="font-switzer text-sm text-red-600">
+                      <p role="alert" className="font-switzer text-micro text-red-600">
                         {planError}
                       </p>
                     )}
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
+                    <label htmlFor="booking-telegram" className={LABEL_CLASS}>
                       Telegram number
                     </label>
                     <input
+                      id="booking-telegram"
                       type="tel"
                       name="telegram"
                       required
@@ -388,14 +407,15 @@ export default function BookingProvider({
                       onChange={(e) => setTelegram(e.target.value)}
                       disabled={submitting}
                       placeholder="+44 00-0000-00000"
-                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
+                      className={FIELD_CLASS}
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-switzer text-base text-dark-ocean-blue/70 md:text-sm">
-                      Your e-mail
+                    <label htmlFor="booking-email" className={LABEL_CLASS}>
+                      Email
                     </label>
                     <input
+                      id="booking-email"
                       type="email"
                       name="email"
                       required
@@ -403,11 +423,11 @@ export default function BookingProvider({
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={submitting}
                       placeholder="example@mail.com"
-                      className="rounded-[6px] border border-dark-ocean-blue/20 px-4 py-3 font-switzer text-lg text-dark-ocean-blue placeholder:text-dark-ocean-blue/40 focus:border-cta focus:outline-none disabled:opacity-60 md:text-base"
+                      className={FIELD_CLASS}
                     />
                   </div>
                   {submitError && (
-                    <div role="alert" className="rounded-[6px] border border-red-200 bg-red-50 p-3 font-switzer text-sm text-red-700">
+                    <div role="alert" className="rounded-control bg-red-50 p-3 font-switzer text-meta text-red-700">
                       <p>{submitError}</p>
                       <a
                         href={regFormUrl}
@@ -422,16 +442,12 @@ export default function BookingProvider({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-2 w-full rounded-[6px] bg-cta px-8 py-4 font-switzer text-base font-medium uppercase tracking-wide text-white transition hover:bg-aquatic hover:text-dark-ocean-blue disabled:cursor-not-allowed disabled:opacity-60"
+                    className={`${PRIMARY_CTA_CLASSES} mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60`}
                   >
                     {submitting ? "Submitting\u2026" : "Submit"}
                   </button>
                 </form>
               )}
-
-              <p className="mt-6 text-center font-switzer text-base text-dark-ocean-blue/70">
-                Your dream is our goal!
-              </p>
             </div>
           </div>
         </div>

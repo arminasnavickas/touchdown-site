@@ -1,4 +1,3 @@
-import Blob from "./Blob";
 import Reveal from "./Reveal";
 import TypewriterText from "./TypewriterText";
 import type { WhatYouGetItem } from "@/lib/content";
@@ -17,14 +16,6 @@ export default function WhatYouGet({
     // title/copy rows doesn't sit inside as much empty space as the bigger
     // sections around it.
     <section className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 md:py-16">
-      {/* Top-center now (was dead-center, before that top-right) - bled
-          upward past this section's own top edge into Where You'll Train
-          above (this section renders after it in the DOM, so it naturally
-          paints on top in the overlap zone). overflow-hidden dropped again
-          since it's crossing the section boundary once more. opacity-40
-          knocks it down from Blob's own baked-in 60% alpha (~24%
-          effective). */}
-      <Blob className="top-[-120px] left-1/2 h-[380px] w-[380px] -translate-x-1/2 opacity-40" />
       <Reveal className="relative z-10">
         <h2 className="text-center font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
           {heading}
@@ -44,7 +35,7 @@ export default function WhatYouGet({
               <p className="font-switzer text-2xl font-medium leading-none tracking-tight text-white md:text-3xl">
                 <TypewriterText text={item.title} />
               </p>
-              <p className="font-switzer text-[15px] font-light leading-relaxed text-white/70">
+              <p className="font-switzer text-body font-light leading-relaxed text-white/70">
                 {item.copy}
               </p>
             </div>

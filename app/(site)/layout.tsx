@@ -1,5 +1,6 @@
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import ScrollDepthBackground from "@/components/ScrollDepthBackground";
 import { getSiteContent } from "@/lib/content";
 
 export default async function SiteLayout({
@@ -42,7 +43,8 @@ export default async function SiteLayout({
           deliberate accent. Glow now only appears at the three strongest
           information moments (Hero, How It Works, Pricing), each via its
           own local Blob. */}
-      <div className="relative z-0">
+      <div className="relative z-0 overflow-x-clip">
+        <ScrollDepthBackground />
         <div className="relative z-10">
           {children}
           <Footer

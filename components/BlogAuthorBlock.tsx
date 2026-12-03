@@ -33,7 +33,7 @@ export default function BlogAuthorBlock({
     <div className="mt-16 flex flex-col gap-5 border-t border-dark-ocean-blue/10 pt-10 sm:flex-row sm:items-start">
       <div className="flex flex-1 items-start gap-4">
         <div className="flex flex-col gap-3">
-          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta">
+          <p className="font-switzer text-micro font-medium uppercase tracking-[0.14em] text-cta">
             Written by
           </p>
           <div className="flex items-center gap-4">
@@ -41,6 +41,8 @@ export default function BlogAuthorBlock({
               <FadeImage
                 src={photo}
                 alt={author.name}
+                sizes="64px"
+                srcWidths={[96, 192]}
                 wrapperClassName="size-14 shrink-0 overflow-hidden rounded-full"
                 className="h-full w-full object-cover"
                 style={{ objectPosition: photoPosition ?? "50% 50%" }}
@@ -51,14 +53,14 @@ export default function BlogAuthorBlock({
               </div>
             )}
             <div className="flex flex-col gap-0.5">
-              <p className="font-switzer text-lg font-medium text-dark-ocean-blue">{author.name}</p>
+              <p className="font-switzer text-subhead font-medium text-dark-ocean-blue">{author.name}</p>
               {role && (
-                <p className="font-switzer text-sm font-medium uppercase tracking-wide text-cta">
+                <p className="font-switzer text-meta font-medium text-cta">
                   {role}
                 </p>
               )}
               {bioLine && (
-                <p className="mt-1 max-w-md font-switzer text-sm font-light leading-relaxed text-dark-ocean-blue/60">
+                <p className="mt-1 max-w-md font-switzer text-ui font-light leading-relaxed text-dark-ocean-blue/60">
                   {bioLine}
                 </p>
               )}
@@ -68,7 +70,7 @@ export default function BlogAuthorBlock({
       </div>
       <Link
         href={`/blog?author=${encodeURIComponent(author.name)}`}
-        className="group/link flex shrink-0 items-center gap-1.5 font-switzer text-sm font-medium uppercase tracking-widest text-cta transition hover:text-dark-ocean-blue sm:mt-8"
+        className="group/link flex shrink-0 items-center gap-1.5 font-switzer text-ui font-medium text-cta transition hover:text-dark-ocean-blue sm:mt-8"
       >
         More from {firstName}
       </Link>

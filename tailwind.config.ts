@@ -31,6 +31,21 @@ const config: Config = {
       fontFamily: {
         switzer: ["Switzer", "sans-serif"],
       },
+      fontSize: {
+        // Explicit px semantic scale unaffected by the 80% root font-size
+        // (Display headings H1/H2 still use rem-scaled Tailwind tokens).
+        micro: "12px",   // minimum readable floor: badges, eyebrows, footnotes
+        meta: "13px",    // role tags, timestamps, chip buttons, form labels
+        ui: "14px",      // CTAs, nav links, footer links, locations
+        body: "15px",    // paragraphs, quotes, subtitles, inputs
+        subhead: "17px", // compact card/accordion titles & modal subheads
+      },
+      borderRadius: {
+        // Harmonized modern corners paired with full-pill CTAs, in explicit px
+        // tokens unaffected by the 80% root font-size.
+        surface: "8px",
+        control: "6px",
+      },
     },
   },
   plugins: [],

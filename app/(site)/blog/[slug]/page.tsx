@@ -12,6 +12,7 @@ import BackToTop from "@/components/BackToTop";
 import { ClockIcon, CalendarIcon } from "@/components/BlogIcons";
 import { getBlogPost, getBlogPosts, getSiteContent, getTeamMembers } from "@/lib/content";
 import { estimateReadingTime, extractHeadings } from "@/lib/blog";
+import { withSanityWidth } from "@/lib/sanityImage";
 
 export const revalidate = 60;
 
@@ -37,6 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt || undefined,
+    alternates: {
+      canonical: `/blog/${params.slug}`,
+    },
     openGraph: {
       title: post.title,
       description: post.excerpt || undefined,
@@ -86,37 +90,67 @@ export default async function BlogPostPage({ params }: Props) {
   const readingTime = estimateReadingTime(post.body);
   const headings = extractHeadings(post.body);
   const avatar = post.author?.photo;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt || undefined,
+    datePublished: post.publishedAt,
+    image: post.coverImage || undefined,
+    url: `https://www.touchdownfreediving.com/blog/${post.slug}`,
+    author: {
+      "@type": "Person",
+      name: post.author?.name || "Touchdown Freediving School",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Touchdown Freediving School",
+      url: "https://www.touchdownfreediving.com",
+    },
+  };
 
   return (
     <main className="bg-[#F4F8FA] px-6 py-16 md:px-16 md:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <ReadingProgressBar />
       <article className={`mx-auto ${HERO_WIDTH}`}>
         <div className={`mx-auto ${TEXT_WIDTH}`}>
           <div className="mb-8 flex items-center justify-between gap-4">
             <Link
               href="/blog"
-              className="inline-block font-switzer text-xs font-medium uppercase tracking-widest text-dark-ocean-blue/50 transition hover:text-cta md:text-sm"
+              className="inline-block font-switzer text-micro font-medium uppercase tracking-[0.14em] text-dark-ocean-blue/50 transition hover:text-cta"
             >
               Back to blog
             </Link>
             <ShareButton
               title={post.title}
-              className="!text-xs !text-dark-ocean-blue/50 hover:!text-cta md:!text-sm"
+              className="!text-micro !text-dark-ocean-blue/50 hover:!text-cta"
             />
           </div>
 
           {post.category && (
-            <p className="mb-3 font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
+            <p className="mb-3 font-switzer text-micro font-medium uppercase tracking-[0.14em] text-cta">
               {post.category}
             </p>
           )}
           <h1 className="mb-5 font-switzer text-3xl font-medium tracking-tight text-dark-ocean-blue md:text-4xl">
             {post.title}
           </h1>
-          <div className="mb-10 flex flex-wrap items-center gap-2 font-switzer text-xs uppercase tracking-wide text-dark-ocean-blue/45 md:text-sm">
+          <div className="mb-10 flex flex-wrap items-center gap-2 font-switzer text-meta font-light text-dark-ocean-blue/50">
             {avatar && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={avatar} alt="" className="size-6 rounded-full object-cover" />
+              <img
+                src={withSanityWidth(avatar, 96)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="size-6 rounded-full object-cover"
+              />
             )}
             <span className="flex items-center gap-1">
               <CalendarIcon className="size-3" />
@@ -135,14 +169,20 @@ export default async function BlogPostPage({ params }: Props) {
             the text column it sits above and below, the deliberate
             "wide image, narrow text" editorial pairing. */}
         {post.coverImage && (
-          <div className="relative mb-12 aspect-video w-full overflow-hidden rounded-md md:mb-16">
+          <div className="relative mb-12 aspect-video w-full overflow-hidden rounded-surface md:mb-16">
             <FadeImage
               src={post.coverImage}
               alt={post.title}
               eager
+              sizes="(max-width: 767px) 92vw, 896px"
               wrapperClassName="h-full w-full"
               className="h-full w-full object-cover"
-              style={{ objectPosition: post.coverImagePosition ?? "50% 50%" }}
+              style={{
+                objectPosition:
+                  post.coverImagePosition && post.coverImagePosition !== "50% 50%"
+                    ? post.coverImagePosition
+                    : "50% 25%",
+              }}
             />
           </div>
         )}
@@ -158,10 +198,10 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="mt-16 grid grid-cols-1 gap-8 border-t border-dark-ocean-blue/10 pt-10 md:grid-cols-2">
               {olderPost ? (
                 <Link href={`/blog/${olderPost.slug}`} className="group block">
-                  <p className="mb-2 font-switzer text-xs font-medium uppercase tracking-widest text-dark-ocean-blue/40">
+                  <p className="mb-2 font-switzer text-micro font-medium uppercase tracking-[0.14em] text-dark-ocean-blue/45">
                     Previous article
                   </p>
-                  <p className="font-switzer text-lg font-light text-dark-ocean-blue transition group-hover:text-cta">
+                  <p className="font-switzer text-subhead font-light text-dark-ocean-blue transition group-hover:text-cta">
                     {olderPost.title}
                   </p>
                 </Link>
@@ -173,10 +213,10 @@ export default async function BlogPostPage({ params }: Props) {
                   href={`/blog/${newerPost.slug}`}
                   className="group block text-left md:text-right"
                 >
-                  <p className="mb-2 font-switzer text-xs font-medium uppercase tracking-widest text-dark-ocean-blue/40">
+                  <p className="mb-2 font-switzer text-micro font-medium uppercase tracking-[0.14em] text-dark-ocean-blue/45">
                     Next article
                   </p>
-                  <p className="font-switzer text-lg font-light text-dark-ocean-blue transition group-hover:text-cta">
+                  <p className="font-switzer text-subhead font-light text-dark-ocean-blue transition group-hover:text-cta">
                     {newerPost.title}
                   </p>
                 </Link>
@@ -189,7 +229,7 @@ export default async function BlogPostPage({ params }: Props) {
           <div className="mt-20 w-full">
             <div className="mb-8 flex items-end justify-between gap-4 border-t border-dark-ocean-blue/10 pt-14">
               <div>
-                <p className="font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta md:text-sm">
+                <p className="font-switzer text-micro font-medium uppercase tracking-[0.14em] text-cta">
                   Keep exploring
                 </p>
                 <h2 className="mt-2 font-switzer text-3xl font-light tracking-tight text-dark-ocean-blue md:text-4xl">
@@ -198,7 +238,7 @@ export default async function BlogPostPage({ params }: Props) {
               </div>
               <Link
                 href="/blog"
-                className="group/link hidden shrink-0 items-center gap-1.5 font-switzer text-sm font-medium uppercase tracking-widest text-cta transition hover:text-dark-ocean-blue sm:flex"
+                className="group/link hidden shrink-0 items-center gap-1.5 font-switzer text-ui font-medium text-cta transition hover:text-dark-ocean-blue sm:flex"
               >
                 View all articles
               </Link>
@@ -210,7 +250,7 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
             <Link
               href="/blog"
-              className="group/link mt-10 flex w-fit items-center gap-1.5 font-switzer text-sm font-medium uppercase tracking-widest text-cta transition hover:text-dark-ocean-blue sm:hidden"
+              className="group/link mt-10 flex w-fit items-center gap-1.5 font-switzer text-ui font-medium text-cta transition hover:text-dark-ocean-blue sm:hidden"
             >
               View all articles
             </Link>

@@ -3,6 +3,7 @@ import FadeImage from "./FadeImage";
 import { ClockIcon, CalendarIcon } from "./BlogIcons";
 import type { BlogPost } from "@/lib/content";
 import { estimateReadingTime } from "@/lib/blog";
+import { withSanityWidth } from "@/lib/sanityImage";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
@@ -23,11 +24,12 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
 
   return (
     <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-surface">
         {post.coverImage ? (
           <FadeImage
             src={post.coverImage}
             alt={post.title}
+            sizes="(max-width: 767px) 92vw, (max-width: 1023px) 45vw, 31vw"
             wrapperClassName="h-full w-full"
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             style={{ objectPosition: post.coverImagePosition ?? "50% 50%" }}
@@ -39,7 +41,7 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
 
       <div className="flex flex-1 flex-col pt-4">
         {post.category && (
-          <span className="font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-dark-ocean-blue/60">
+          <span className="font-switzer text-micro font-medium uppercase tracking-[0.14em] text-dark-ocean-blue/55">
             {post.category}
           </span>
         )}
@@ -47,7 +49,7 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
           {post.title}
         </h2>
         {post.excerpt && (
-          <p className="mb-[16px] mt-[12px] line-clamp-2 font-switzer text-base font-light leading-relaxed text-dark-ocean-blue/60">
+          <p className="mb-[16px] mt-[12px] line-clamp-2 font-switzer text-body font-light leading-relaxed text-dark-ocean-blue/60">
             {post.excerpt}
           </p>
         )}
@@ -59,12 +61,14 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
             don't collapse against each other in this flex column, so the
             real gap is always >= 16px regardless of excerpt length. */}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-dark-ocean-blue/10 pt-[20px]">
-          <div className="flex flex-wrap items-center gap-2 font-switzer text-xs uppercase tracking-wide text-dark-ocean-blue/40">
+          <div className="flex flex-wrap items-center gap-2 font-switzer text-meta font-light text-dark-ocean-blue/50">
             {avatar && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={avatar}
+                src={withSanityWidth(avatar, 64)}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="size-4 rounded-full object-cover"
                 style={{ objectPosition: post.author?.photoPosition ?? "50% 50%" }}
               />
@@ -79,7 +83,7 @@ export default function BlogPostCard({ post }: { post: BlogPost }) {
               {readingTime} min read
             </span>
           </div>
-          <span className="group/link flex w-fit shrink-0 items-center gap-1.5 font-switzer text-sm font-medium uppercase tracking-widest text-cta transition group-hover:text-cta">
+          <span className="group/link flex w-fit shrink-0 items-center gap-1.5 font-switzer text-meta font-medium text-cta transition group-hover:text-cta">
             Read article
           </span>
         </div>

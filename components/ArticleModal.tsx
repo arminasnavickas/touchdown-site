@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import FadeImage from "./FadeImage";
+import { InstagramIcon } from "./SocialIcons";
+import { PRIMARY_CTA_CLASSES } from "@/lib/buttonStyles";
 
 function CloseIcon() {
   return (
@@ -251,7 +253,7 @@ export default function ArticleModal({
             >
               <ArrowIcon direction="left" className="size-4" />
             </button>
-            <span className="font-switzer text-xs font-medium tabular-nums">
+            <span className="font-switzer text-micro font-medium tabular-nums">
               {/* Current index in the brand blue, total in a muted grey -
                   reads as "you're here" vs. "out of how many" at a glance,
                   instead of one flat-colored string. */}
@@ -295,11 +297,15 @@ export default function ArticleModal({
         // the slide-in animation now moves the card itself (was scoped to
         // just the inner scrollable content region before).
         key={currentIndex}
-        className={`relative flex max-h-[80vh] w-full max-w-[724px] flex-col ${
+        className={`relative flex max-h-[85vh] w-full flex-col ${
+          content.image
+            ? "max-w-[724px] lg:max-w-[900px] xl:max-w-[1060px] min-[1360px]:max-w-[1140px]"
+            : "max-w-[724px]"
+        } ${
           content.avatar
-            ? "rounded-2xl border border-white/[0.06] bg-body-navy bg-[linear-gradient(135deg,rgba(255,255,255,0.10)_0%,rgba(255,255,255,0.03)_50%,rgba(101,206,230,0.02)_100%)] shadow-[0_12px_40px_rgba(0,20,40,0.4)]"
-            : "rounded-lg bg-white"
-        } md:max-h-[80vh] ${
+            ? "rounded-surface bg-body-navy shadow-2xl"
+            : "rounded-surface bg-white"
+        } md:max-h-[92vh] ${
           direction === "next" ? "modal-slide-next" : "modal-slide-prev"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -327,30 +333,29 @@ export default function ArticleModal({
             the default flex-item min-height (also content-based) so this
             region can still shrink below that once max-h-[85vh] is
             actually hit, which is what lets overflow-y-auto ever kick in. */}
-        <div className="modal-scroll min-h-0 flex-auto overflow-y-auto rounded-[inherit] [scrollbar-gutter:stable_both-edges]">
+        <div
+          className={`modal-scroll min-h-0 flex-auto overflow-y-auto rounded-[inherit] [scrollbar-gutter:stable_both-edges] ${
+            content.image ? "lg:flex lg:flex-row lg:overflow-hidden lg:[scrollbar-gutter:auto]" : ""
+          }`}
+        >
           {content.image && (
-            // Portraits ("tall") get a much taller frame - fluid between the
-            // mobile and desktop targets via clamp() so it scales with actual
-            // viewport height rather than jumping at a single breakpoint -
-            // anchored top by default so a head planted near the top of the
-            // source photo is never cropped. Landscape/action shots keep the
-            // original compact height and centered crop unless a caller opts
-            // into "tall" or overrides the position/fit directly. shrink-0
-            // (not shrink) since this now lives inside the scrolling region
-            // rather than competing with the text for a fixed height budget -
-            // it always renders at its full designed size.
+            // Portraits ("tall") keep their taller frame on stacked viewports;
+            // on desktop (lg+), image-backed modals switch to a side-by-side
+            // split so the photo anchors on the left and the copy/bullets/CTA
+            // get the full modal height on the right without forcing scroll.
             <div
               className={
                 content.imageSize === "tall"
-                  ? "h-[clamp(350px,48vh,430px)] w-full shrink-0 overflow-hidden md:h-[clamp(550px,55vh,650px)]"
-                  : "h-[200px] w-full shrink-0 overflow-hidden md:h-[300px]"
+                  ? "h-[clamp(350px,48vh,430px)] w-full shrink-0 overflow-hidden md:h-[clamp(550px,55vh,650px)] lg:relative lg:h-auto lg:min-h-[520px] lg:w-[39%]"
+                  : "h-[200px] w-full shrink-0 overflow-hidden md:h-[300px] lg:relative lg:h-auto lg:min-h-[480px] lg:w-[42%]"
               }
             >
               <FadeImage
                 src={content.image}
                 alt={content.title}
                 eager
-                wrapperClassName="h-full w-full"
+                sizes="(max-width: 767px) 94vw, (max-width: 1023px) 720px, 460px"
+                wrapperClassName="h-full w-full lg:absolute lg:inset-0"
                 className={`h-full w-full ${content.imagePositionClassName ?? ""}`}
                 style={{
                   objectFit: content.imageFit ?? "cover",
@@ -361,43 +366,42 @@ export default function ArticleModal({
               />
             </div>
           )}
-          {/* Generous outer padding + an inner max-w-[560px] reading column -
-              the modal itself stays ~724px so there's real whitespace either
-              side, but no line of body text runs wider than roughly 65-75
-              characters. mx-auto on the inner column, deliberately: without
-              it a block-level div just sits flush against the container's
-              left edge, dumping 100% of the leftover width (container
-              width minus 560px) onto the right - visibly uneven left/right
-              padding. Centering the column splits that leftover width
-              evenly instead, so the gap from the outer padding reads the
-              same on both sides. */}
-          {/* Mobile padding matches the review card's own p-6 (24px all
-              round) instead of the previous asymmetric px-5/py-6, so the
-              modal's content feels consistent with the card that opened it.
-              Desktop keeps its own more generous 12/10. */}
-          <div className={content.avatar ? "p-6 md:p-8" : "p-6 md:px-12 md:py-10"}>
-          <div className={content.avatar ? "" : "mx-auto max-w-[560px]"}>
+          {/* Generous outer padding + readable line measure; on lg+ image modals,
+              the right panel expands up to 92vh so bios and course steps fit
+              without scrolling on standard desktop screens. */}
+          <div
+            className={
+              content.avatar
+                ? "p-6 md:p-8"
+                : content.image
+                  ? "modal-scroll p-6 md:px-12 md:py-10 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-9 lg:py-7"
+                  : "p-6 md:px-12 md:py-10"
+            }
+          >
+          <div className={content.avatar || content.image ? "" : "mx-auto max-w-[560px]"}>
             {content.avatar ? (
               // Byline-style header (Reviews): avatar left, kicker/name
               // stacked to its right, rating on the far right of the same
               // row - matches how the review card itself lays out its
               // header, instead of the stacked avatar-above-name layout the
               // other callers below still use.
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-white/15 pb-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 <FadeImage
                   src={content.avatar}
                   alt={content.title}
                   eager
+                  sizes="96px"
+                  srcWidths={[128, 256]}
                   wrapperClassName="size-20 shrink-0 rounded-full md:size-24"
                   className="h-full w-full object-cover"
                   style={{ objectPosition: content.avatarPosition ?? "50% 50%" }}
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <h3 className="font-switzer text-[26px] md:text-[30px] font-normal leading-tight text-white">
+                  <h3 className="font-switzer text-2xl font-normal leading-tight text-white md:text-3xl">
                     {content.title}
                   </h3>
                   {content.kicker && (
-                    <p className="font-switzer text-lg text-white/60 md:text-[18px]">{content.kicker}</p>
+                    <p className="font-switzer text-body text-white/60">{content.kicker}</p>
                   )}
                   {content.rating && (
                     <div className="mt-1.5">
@@ -409,16 +413,12 @@ export default function ArticleModal({
             ) : (
               <>
                 {content.kicker && (
-                  <p className="mb-2 font-switzer text-sm font-medium uppercase tracking-widest text-horizon">
+                  <p className="mb-2 font-switzer text-micro font-medium uppercase tracking-[0.14em] text-horizon">
                     {content.kicker}
                   </p>
                 )}
-                {/* Name and Instagram share one row (name left, link right)
-                    instead of a small icon tucked right after the title -
-                    reads as "here's this person, here's where to find them"
-                    rather than a decoration next to the heading. */}
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-switzer text-3xl font-light tracking-tight text-dark-ocean-blue md:text-5xl">
+                  <h3 className="font-switzer text-3xl font-light tracking-tight text-dark-ocean-blue md:text-4xl">
                     {content.title}
                   </h3>
                   {content.instagram && (
@@ -426,16 +426,17 @@ export default function ArticleModal({
                       href={content.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex shrink-0 items-center gap-1 font-switzer text-sm font-medium uppercase tracking-widest text-cta transition hover:text-dark-ocean-blue"
+                      aria-label={`${content.title} on Instagram`}
+                      className="flex shrink-0 items-center justify-center rounded-full p-1.5 text-dark-ocean-blue/50 transition hover:bg-dark-ocean-blue/[0.06] hover:text-cta [&_svg]:size-5"
                     >
-                      Instagram
+                      <InstagramIcon />
                     </a>
                   )}
                 </div>
               </>
             )}
             {content.subtitle && (
-              <p className="mt-1 font-switzer text-sm font-medium uppercase tracking-widest text-dark-ocean-blue/50">
+              <p className="mt-1 font-switzer text-ui font-medium text-cta">
                 {content.subtitle}
               </p>
             )}
@@ -444,13 +445,13 @@ export default function ArticleModal({
                 on narrow screens instead of wrapping, so it stays a single
                 scannable line rather than an oversized sentence. */}
             {content.stats && content.stats.length > 0 && (
-              <div className="mb-2 mt-5 flex gap-6 overflow-x-auto">
+              <div className="mt-4 flex gap-6 overflow-x-auto pb-1">
                 {content.stats.map((s) => (
                   <div key={s.label} className="flex shrink-0 flex-col gap-0.5">
                     <p className="font-switzer text-2xl font-medium tabular-nums text-dark-ocean-blue md:text-3xl">
                       {s.value}
                     </p>
-                    <p className="font-switzer text-xs font-semibold uppercase tracking-widest text-aquatic">
+                    <p className="font-switzer text-meta font-medium text-dark-ocean-blue/60">
                       {s.label}
                     </p>
                   </div>
@@ -458,18 +459,18 @@ export default function ArticleModal({
               </div>
             )}
 
-            <div className={content.avatar ? "mt-8" : "mt-6"}>
+            <div className={content.avatar ? "mt-6" : "mt-5"}>
               {content.sections && content.sections.length > 0 ? (
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
                   {content.sections.map((section) => (
                     <div key={section.title}>
-                      <p className="mb-2 font-switzer text-xs font-semibold uppercase tracking-[0.15em] text-aquatic">
+                      <h4 className="mb-1 font-switzer text-subhead font-medium tracking-tight text-dark-ocean-blue">
                         {section.title}
-                      </p>
+                      </h4>
                       {section.paragraphs.map((p, i) => (
                         <p
                           key={i}
-                          className="mb-3 font-switzer text-[15px] font-light leading-relaxed text-dark-ocean-blue/80 last:mb-0"
+                          className="mb-2 font-switzer text-body font-light leading-[1.55] text-dark-ocean-blue/80 last:mb-0"
                         >
                           {p}
                         </p>
@@ -481,7 +482,7 @@ export default function ArticleModal({
                 content.paragraphs.map((p, i) => (
                   <p
                     key={i}
-                    className={`mb-5 font-switzer text-[15px] font-light leading-relaxed last:mb-0 ${
+                    className={`mb-5 font-switzer text-body font-light leading-relaxed last:mb-0 ${
                       content.avatar ? "text-white/85" : "text-dark-ocean-blue/80"
                     }`}
                   >
@@ -496,15 +497,15 @@ export default function ArticleModal({
                 better as scannable lines than as sentences stitched
                 together with periods. */}
             {content.qualifications && content.qualifications.length > 0 && (
-              <div className="mt-2 border-t border-dark-ocean-blue/10 pt-6">
-                <p className="mb-3 font-switzer text-xs font-semibold uppercase tracking-[0.15em] text-aquatic">
+              <div className="mt-5">
+                <h4 className="mb-2 font-switzer text-subhead font-medium tracking-tight text-dark-ocean-blue">
                   Background &amp; qualifications
-                </p>
-                <ul className="flex flex-col gap-2">
+                </h4>
+                <ul className="flex flex-col gap-1.5">
                   {content.qualifications.map((q) => (
                     <li
                       key={q}
-                      className="font-switzer text-base font-light leading-relaxed text-dark-ocean-blue/70"
+                      className="font-switzer text-body font-light leading-snug text-dark-ocean-blue/70"
                     >
                       {q}
                     </li>
@@ -517,17 +518,17 @@ export default function ArticleModal({
                 dropping a second long paragraph in. Only present when the
                 caller supplies it (currently just How It Works). */}
             {content.learnPoints && content.learnPoints.length > 0 && (
-              <div className="mt-2 border-t border-dark-ocean-blue/10 pt-6">
-                <p className="mb-4 font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-aquatic">
+              <div className="mt-5">
+                <h4 className="mb-3.5 font-switzer text-subhead font-medium tracking-tight text-dark-ocean-blue">
                   What you&rsquo;ll learn
-                </p>
-                <ul className="flex flex-col gap-4">
+                </h4>
+                <ul className="flex flex-col gap-3.5">
                   {content.learnPoints.map((point) => (
                     <li key={point.title}>
-                      <p className="font-switzer text-base font-medium text-dark-ocean-blue">
+                      <p className="font-switzer text-body font-medium text-dark-ocean-blue">
                         {point.title}
                       </p>
-                      <p className="font-switzer text-base font-light leading-relaxed text-dark-ocean-blue/70">
+                      <p className="font-switzer text-body font-light leading-relaxed text-dark-ocean-blue/70">
                         {point.copy}
                       </p>
                     </li>
@@ -540,7 +541,7 @@ export default function ArticleModal({
               <a
                 href={content.ctaHref}
                 onClick={onClose}
-                className="group/link mt-8 flex w-fit items-center gap-2 rounded-[6px] border border-cta px-5 py-2.5 font-switzer text-sm font-medium uppercase tracking-widest text-cta transition hover:border-dark-ocean-blue hover:text-dark-ocean-blue"
+                className={`${PRIMARY_CTA_CLASSES} mt-6 w-fit`}
               >
                 {content.ctaLabel}
               </a>
@@ -556,7 +557,7 @@ export default function ArticleModal({
           it: it already has the floating arrow buttons either side of the
           card. */}
       {typeof currentIndex === "number" && typeof total === "number" && total > 1 && (
-        <p className="font-switzer text-[11px] font-medium uppercase tracking-widest text-white/50 md:hidden">
+        <p className="font-switzer text-micro font-light text-white/50 md:hidden">
           Swipe to navigate
         </p>
       )}
@@ -577,7 +578,11 @@ export default function ArticleModal({
               goPrev();
             }}
             aria-label="Previous"
-            className="absolute top-1/2 hidden -translate-y-1/2 md:flex md:size-14 [&_svg]:size-8 md:left-[max(1rem,calc(50%-362px-6.5rem))] items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+            className={`absolute top-1/2 hidden -translate-y-1/2 md:flex md:size-14 [&_svg]:size-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white ${
+              content.image
+                ? "md:left-[max(1rem,calc(50%-362px-6.5rem))] lg:left-[max(0.75rem,calc(50%-450px-4.25rem))] xl:left-[max(0.75rem,calc(50%-530px-4.75rem))] min-[1360px]:left-[max(1rem,calc(50%-570px-5rem))]"
+                : "md:left-[max(1rem,calc(50%-362px-6.5rem))]"
+            }`}
           >
             <ArrowIcon direction="left" />
           </button>
@@ -588,7 +593,11 @@ export default function ArticleModal({
               goNext();
             }}
             aria-label="Next"
-            className="absolute top-1/2 hidden -translate-y-1/2 md:flex md:size-14 [&_svg]:size-8 md:right-[max(1rem,calc(50%-362px-6.5rem))] items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+            className={`absolute top-1/2 hidden -translate-y-1/2 md:flex md:size-14 [&_svg]:size-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white ${
+              content.image
+                ? "md:right-[max(1rem,calc(50%-362px-6.5rem))] lg:right-[max(0.75rem,calc(50%-450px-4.25rem))] xl:right-[max(0.75rem,calc(50%-530px-4.75rem))] min-[1360px]:right-[max(1rem,calc(50%-570px-5rem))]"
+                : "md:right-[max(1rem,calc(50%-362px-6.5rem))]"
+            }`}
           >
             <ArrowIcon direction="right" />
           </button>

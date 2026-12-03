@@ -67,8 +67,52 @@ export default async function Home() {
     getFriendLogos(),
   ]);
 
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SportsActivityLocation",
+      name: "Touchdown Freediving School",
+      url: "https://www.touchdownfreediving.com",
+      description: siteContent.metaDescription,
+      email: siteContent.footerEmail,
+      telephone: siteContent.footerPhone,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Dahab",
+        addressCountry: "EG",
+      },
+      sameAs: [
+        siteContent.socialInstagram,
+        siteContent.socialFacebook,
+        siteContent.socialTelegram,
+      ].filter(Boolean),
+    },
+    ...(faqItems.length > 0
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: [item.highlight?.text, ...item.answer].filter(Boolean).join(" "),
+              },
+            })),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Hero
   headline={siteContent.heroHeadline}
   subcopy={siteContent.heroSubcopy}

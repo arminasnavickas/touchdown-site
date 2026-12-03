@@ -44,82 +44,89 @@ export default function OurFacility({
   return (
     <section
       id="facility"
-      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 md:py-16 scroll-mt-20"
+      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 md:py-16 scroll-mt-28"
     >
-      {/* Anchored to this section's top-left corner, bled upward past its
-          own top edge into How It Works above (this section renders after
-          it in the DOM, so it naturally paints on top in the overlap
-          zone). overflow-hidden dropped here for the same reason as About
-          Us/How It Works - it was clipping the blur into a hard line right
-          at the section boundary instead of letting it fade across the
-          seam. opacity-40 brings it down from Blob's own baked-in 60%
-          alpha (~24% effective), matching What You Get/Faq rather than
-          sitting at full strength like About Us. */}
-      <Blob className="top-[-180px] left-6 h-[380px] w-[380px] opacity-40" />
+      {/* Shallow diagonal light beam entering above the training facility */}
+      <Blob
+        variant="ray"
+        depth="shallow"
+        className="top-[-180px] left-[2%] h-[520px] w-[280px] md:h-[640px] md:w-[420px]"
+      />
       {/* Three column layout on desktop: feature photo, a column of
           thumbnails as tall as the photo, then the label, heading and copy.
           On mobile it stacks as heading, photo, thumbnail row, copy. */}
       <div className="relative z-10 flex w-full flex-col gap-4 md:gap-0">
-        <p className="font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-cta md:hidden">
-          The facility
-        </p>
-        <h2 className="font-switzer text-6xl font-extralight leading-[0.95] tracking-tighter text-white md:hidden">
+        <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:hidden">
           {heading}
         </h2>
 
         {images.length > 0 && (
-          <div className="mt-6 grid grid-cols-1 gap-6 md:mt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,min(40rem,42vw))] md:items-start md:gap-x-0 md:gap-y-3" onKeyDown={onArrowKeys}>
-            <button
-              type="button"
-              onClick={() => openLightbox(urls, selected)}
-              aria-label={`View facility photo ${selected + 1} of ${count}, full size`}
-              className="relative aspect-[4/3] min-h-[20rem] w-full cursor-zoom-in overflow-hidden rounded-lg md:col-start-1 md:row-start-1 md:w-auto md:-ml-16 md:aspect-auto md:h-[300px] lg:h-[460px] md:min-h-0 md:rounded-l-none"
-            >
-              <FadeImage
-                key={images[selected].url}
-                src={images[selected].url}
-                alt={`Touchdown Freediving's training facility in Dahab, photo ${selected + 1} of ${count}`}
-                wrapperClassName="h-full w-full"
-                className="h-full w-full object-cover"
-                style={{ objectPosition: images[selected].position }}
-              />
-            </button>
+          <div
+            className="mt-6 grid grid-cols-1 gap-6 md:mt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,min(40rem,44vw))] md:items-center md:gap-x-10 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-x-16"
+            onKeyDown={onArrowKeys}
+          >
+            <div className="flex w-full flex-col gap-2.5 md:gap-3">
+              <button
+                type="button"
+                onClick={() => openLightbox(urls, selected)}
+                aria-label={`View facility photo ${selected + 1} of ${count}, full size`}
+                className="group relative aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-surface bg-dark-ocean-blue"
+              >
+                <FadeImage
+                  key={images[selected].url}
+                  src={images[selected].url}
+                  alt={`Touchdown Freediving's training facility in Dahab, photo ${selected + 1} of ${count}`}
+                  sizes="(max-width: 767px) 92vw, 52vw"
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  style={{ objectPosition: images[selected].position }}
+                />
+                <div className="pointer-events-none absolute inset-0 bg-dark-ocean-blue/0 transition-colors duration-300 group-hover:bg-dark-ocean-blue/20" />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute bottom-3 right-3 flex size-8 items-center justify-center rounded-full bg-dark-ocean-blue/75 text-white opacity-0 backdrop-blur-sm transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </button>
 
-            {count > 1 && (
-              <div className="flex gap-2 md:col-start-1 md:row-start-2 md:justify-end md:gap-3 md:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {images.map((photo, i) => (
-                  <button
-                    key={`${i}-${photo.url}`}
-                    type="button"
-                    onClick={() => setSelected(i)}
-                    aria-label={`Show facility photo ${i + 1} of ${count}`}
-                    aria-pressed={i === selected}
-                    className={`relative aspect-[4/3] flex-1 overflow-hidden rounded-md transition duration-200 md:w-28 md:flex-none ${
-                      i === selected
-                        ? "ring-2 ring-inset ring-cta shadow-[0_0_16px_rgba(0,191,255,0.45)]"
-                        : "opacity-40 hover:opacity-100"
-                    }`}
-                  >
-                    <FadeImage
-                      src={photo.url}
-                      alt={`Touchdown Freediving facility, thumbnail ${i + 1} of ${count}`}
-                      wrapperClassName="h-full w-full"
-                      className="h-full w-full object-cover"
-                      style={{ objectPosition: photo.position }}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
+              {count > 1 && (
+                <div className="flex w-full gap-2 md:gap-3">
+                  {images.map((photo, i) => (
+                    <button
+                      key={`${i}-${photo.url}`}
+                      type="button"
+                      onClick={() => setSelected(i)}
+                      aria-label={`Show facility photo ${i + 1} of ${count}`}
+                      aria-pressed={i === selected}
+                      className={`relative aspect-[3/2] flex-1 overflow-hidden rounded-control transition duration-200 ${
+                        i === selected
+                          ? "ring-2 ring-inset ring-cta shadow-[0_0_16px_rgba(0,191,255,0.45)]"
+                          : "opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <FadeImage
+                        src={photo.url}
+                        alt={`Touchdown Freediving facility, thumbnail ${i + 1} of ${count}`}
+                        sizes="(max-width: 767px) 20vw, 12vw"
+                        srcWidths={[160, 320, 480]}
+                        wrapperClassName="h-full w-full"
+                        className="h-full w-full object-cover"
+                        style={{ objectPosition: photo.position }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-            <div className="flex flex-col gap-5 md:col-start-2 md:row-span-2 md:row-start-1 md:ml-16 md:gap-6">
-              <p className="hidden font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-cta md:block">
-                The facility
-              </p>
-              <h2 className="hidden font-switzer text-5xl font-extralight leading-[0.95] tracking-tighter text-white md:block lg:text-6xl">
+            <div className="flex flex-col gap-5 md:gap-6">
+              <h2 className="hidden font-switzer text-4xl font-extralight tracking-tight text-white md:block md:text-6xl">
                 {heading}
               </h2>
-              <div className="flex flex-col gap-4 text-left font-switzer text-[15px] font-light leading-relaxed text-white/70">
+              <div className="flex flex-col gap-4 text-left font-switzer text-body font-light leading-relaxed text-white/70">
                 {paragraphs.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}

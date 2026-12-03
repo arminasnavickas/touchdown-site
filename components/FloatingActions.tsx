@@ -107,7 +107,7 @@ export default function FloatingActions() {
         aria-label="Back to top"
         className="flex items-center gap-2 rounded-full bg-dark-ocean-blue py-3 pl-4 pr-3 text-white shadow-lg transition hover:bg-navy"
       >
-        <span className="whitespace-nowrap font-switzer text-xs font-medium uppercase tracking-widest">
+        <span className="whitespace-nowrap font-switzer text-meta font-medium">
           Back to top
         </span>
         <ArrowUpIcon />

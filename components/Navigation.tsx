@@ -238,7 +238,7 @@ export default function Navigation({
           size-9 hamburger icon) instead of clipping in tighter than that,
           giving the compact logo-left/hamburger-right row a touch more
           breathing room without pushing much more of the hero off-screen. */}
-      <div className="relative z-50 flex items-center gap-8 px-6 py-5 lg:gap-12 lg:px-16 lg:py-4">
+      <div className="relative z-50 flex items-center gap-8 px-6 py-5 md:px-16 lg:gap-12 lg:py-4">
         {/* Centered on mobile - absolutely positioned in the middle of the
             header row instead of sitting left-aligned next to the
             hamburger, which read as off-balance now that the hamburger
@@ -262,7 +262,7 @@ export default function Navigation({
             <a
               key={link.id}
               href={hrefById[link.id] ?? "#"}
-              className={`group relative font-switzer text-sm font-medium uppercase tracking-wide transition hover:text-horizon ${
+              className={`group relative font-switzer text-meta font-medium uppercase tracking-wide transition hover:text-horizon ${
                 isActive(link.id) ? "text-horizon" : "text-dark-ocean-blue"
               }`}
             >
@@ -288,7 +288,7 @@ export default function Navigation({
               <WhatsappIcon />
             </a>
           </div>
-          <BookInButton>Book a dive</BookInButton>
+          <BookInButton className="!py-2.5" />
         </div>
 
         <button
@@ -321,7 +321,7 @@ export default function Navigation({
           pushing the rest of the content down as it opens. Scrolls
           internally if it's taller than the viewport. */}
       <div
-        className={`absolute inset-x-0 top-full z-50 overflow-y-auto overscroll-contain rounded-b-2xl border-t border-danish-blue/20 bg-white lg:hidden ${
+        className={`absolute inset-x-0 top-full z-50 overflow-y-auto overscroll-contain rounded-b-surface border-t border-danish-blue/20 bg-white lg:hidden ${
           open ? "max-h-[calc(100vh-5rem)]" : "max-h-0 border-t-0"
         }`}
       >
@@ -341,7 +341,7 @@ export default function Navigation({
               {link.label}
             </a>
           ))}
-          <BookInButton className="mt-4 w-full">Book a dive</BookInButton>
+          <BookInButton className="mt-4 w-full" />
           <div className="mt-4 flex items-center justify-center gap-8 border-t border-danish-blue/20 pb-8 pt-6 text-dark-ocean-blue">
             <a href={`mailto:${email}`} aria-label="Email" className="transition hover:text-horizon">
               <EnvelopeIcon className="size-9" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { buildSanitySrcSet } from "@/lib/sanityImage";
 
 type FadeImageProps = {
   src: string;
@@ -10,6 +11,7 @@ type FadeImageProps = {
   eager?: boolean;
   srcSet?: string;
   sizes?: string;
+  srcWidths?: readonly number[];
   style?: React.CSSProperties;
 };
 
@@ -28,11 +30,17 @@ export default function FadeImage({
   eager = false,
   srcSet,
   sizes,
+  srcWidths,
   style,
 }: FadeImageProps) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+
+  const responsive = srcSet ? { src, srcSet } : buildSanitySrcSet(src, srcWidths);
+  const resolvedSrc = responsive.src;
+  const resolvedSrcSet = responsive.srcSet;
+  const resolvedSizes = sizes ?? (resolvedSrcSet ? "100vw" : undefined);
 
   // If the browser already has this image cached, the "load" event can fire
   // before React finishes attaching the onLoad handler below — leaving
@@ -43,7 +51,7 @@ export default function FadeImage({
     if (imgRef.current?.complete) {
       setLoaded(true);
     }
-  }, [src]);
+  }, [resolvedSrc]);
 
   if (errored) {
     // Graceful fallback for any image that fails to load (expired temp
@@ -69,11 +77,12 @@ export default function FadeImage({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imgRef}
-        src={src}
-        srcSet={srcSet}
-        sizes={sizes}
+        src={resolvedSrc}
+        srcSet={resolvedSrcSet}
+        sizes={resolvedSizes}
         alt={alt}
         loading={eager ? "eager" : "lazy"}
+        decoding={eager ? "sync" : "async"}
         // Hints the browser to fetch this ahead of lower-priority requests
         // (fonts, non-visible images, etc.) - matters most for `eager`
         // images like the hero background, which visitors are staring at

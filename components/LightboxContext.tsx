@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { buildSanitySrcSet } from "@/lib/sanityImage";
 
 type LightboxState = {
   images: string[];
@@ -177,7 +178,7 @@ export default function LightboxProvider({ children }: { children: React.ReactNo
               than another piece of UI competing with the photo. */}
           <div className="absolute right-4 top-4 z-10 flex items-center gap-4 md:right-6 md:top-6">
             {state.images.length > 1 && (
-              <span className="font-switzer text-xs font-medium tracking-widest text-white/70 tabular-nums">
+              <span className="font-switzer text-micro font-medium tracking-widest text-white/70 tabular-nums">
                 {String(state.index + 1).padStart(2, "0")} / {String(state.images.length).padStart(2, "0")}
               </span>
             )}
@@ -216,13 +217,24 @@ export default function LightboxProvider({ children }: { children: React.ReactNo
             </button>
           )}
 
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={state.images[state.index]}
-            alt={`Enlarged image ${state.index + 1} of ${state.images.length}`}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] max-w-[94vw] rounded-md object-contain md:max-h-[85vh] md:max-w-[87vw] md:rounded-lg"
-          />
+          {(() => {
+            const lightboxImg = buildSanitySrcSet(
+              state.images[state.index],
+              [640, 960, 1440, 2000],
+            );
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={lightboxImg.src}
+                srcSet={lightboxImg.srcSet}
+                sizes={lightboxImg.srcSet ? "(max-width: 767px) 94vw, 87vw" : undefined}
+                alt={`Enlarged image ${state.index + 1} of ${state.images.length}`}
+                decoding="async"
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[90vh] max-w-[94vw] rounded-surface object-contain md:max-h-[85vh] md:max-w-[87vw]"
+              />
+            );
+          })()}
 
           {state.images.length > 1 && (
             <button

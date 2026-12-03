@@ -1,4 +1,5 @@
 import type { PricingTier } from "@/lib/content";
+import Blob from "./Blob";
 import BookInButton from "./BookInButton";
 
 // Re-skinned from four boxed white SaaS-style cards into an editorial
@@ -27,88 +28,68 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
       // left the tinted background shorter than the full-height column
       // divider beside it. Every card now shares identical box geometry,
       // so both line up automatically.
-      className={`relative flex h-auto w-full flex-col gap-6 rounded-lg border p-7 transition-colors duration-300 md:h-full md:rounded-none md:border-0 md:pt-8 ${
-        tier.popular ? "border-cta bg-cta/10 md:rounded-[6px]" : "border-white/15 hover:border-cta/40"
+      className={`relative flex h-full w-full flex-col gap-5 rounded-surface p-6 transition-colors duration-200 md:p-7 ${
+        tier.popular ? "bg-cta/[0.08]" : "bg-white/[0.03] hover:bg-white/[0.05]"
       }`}
     >
-      {/* Package number removed - min-h-[20px] kept as a reserved spacer so
-          every card's name/price block still starts at the same y position
-          across the row, whether or not this particular tier shows the
-          "Most popular" tag. */}
-      <div className="flex min-h-[26px] items-center justify-start">
+      <div
+        className={
+          tier.popular
+            ? "flex min-h-[22px] items-center justify-start"
+            : index >= 2
+              ? "hidden items-center justify-start md:flex md:min-h-[22px]"
+              : "hidden items-center justify-start lg:flex lg:min-h-[22px]"
+        }
+      >
         {tier.popular && (
-          <span className="rounded-full border border-white/15 bg-gradient-to-b from-white/[0.10] to-cta/[0.08] px-3 py-1 [backdrop-filter:blur(8px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] font-switzer text-[11px] font-semibold uppercase tracking-widest text-white">
+          <span className="font-switzer text-micro font-medium text-cta">
             Most popular
           </span>
         )}
       </div>
 
-      {/* Three deliberately different scales - a loud name, a quiet
-          duration line, and a dominant price - instead of a header block
-          where everything sits within one step of everything else. */}
-      <div className="flex flex-col gap-1">
-        <p className="font-switzer text-2xl font-semibold uppercase tracking-tight text-white">
+      <div className="flex flex-col gap-2">
+        <p className="font-switzer text-2xl font-medium leading-snug tracking-tight text-white">
           {tier.name}
         </p>
-        <p className="font-switzer text-sm font-medium uppercase tracking-[0.12em] text-white/60">
-          {tier.duration}
-        </p>
-        <p className="mt-3 font-switzer text-6xl font-extralight tracking-tighter text-white">
-          {tier.price}
-        </p>
-      </div>
-
-      {/* Testimonial sits directly under the price so it lines up across
-          all four tiers. Upright, brighter text with a cyan rule. */}
-      <div className="relative lg:min-h-[4.5rem]">
-        <p className="font-switzer text-[15px] font-light leading-relaxed text-white/70">
-          {QUOTE_OVERRIDE_BY_NAME[tier.name.trim().toLowerCase()] ?? tier.quote}
-        </p>
-        {tier.quoteAuthor && (
-          <p className="mt-2 font-switzer text-xs font-medium uppercase tracking-[0.15em] text-white/40">
-            {tier.quoteAuthor}
+        <div className="flex items-baseline gap-2.5">
+          <p className="font-switzer text-[44px] font-light leading-none tracking-tight text-white md:text-[52px]">
+            {tier.price}
           </p>
-        )}
+          <span className="font-switzer text-ui font-normal text-white/55">
+            / {tier.duration.toLowerCase()}
+          </span>
+        </div>
       </div>
 
-      {/* Count numeral removed - just the label list now, one per line.
-          -mx-7 px-7 pulls the rule out to the card's full outer edge (so it
-          lines up with the card's own border/background) while keeping the
-          text content at its original padded position. */}
-      <div className="-mx-7 flex flex-col gap-2.5 border-t border-white/10 px-7 pt-5">
-        <p className="font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-cta">
+      <p className="font-switzer text-body font-light leading-relaxed text-white/75 lg:min-h-[76px]">
+        {QUOTE_OVERRIDE_BY_NAME[tier.name.trim().toLowerCase()] ?? tier.quote}
+      </p>
+
+      <div className="flex flex-col gap-2.5 pt-1">
+        <p className="font-switzer text-meta font-medium text-cta">
           Includes
         </p>
         <ul className="flex flex-col gap-2">
           {tier.features.map((f) => (
             <li
               key={f.label}
-              className="flex items-baseline gap-2.5 font-switzer text-[15px] font-light leading-relaxed text-white/80"
+              className="flex items-baseline gap-2.5 font-switzer text-body font-light leading-relaxed text-white/85"
             >
-              <span className="font-switzer text-[15px] font-semibold tabular-nums text-white">{String(f.count).replace(/^0+(?=\d)/, "")}</span>
+              <span className="font-switzer text-body font-semibold tabular-nums text-white">{String(f.count).replace(/^0+(?=\d)/, "")}</span>
               <span>{f.label}</span>
             </li>
           ))}
-          {tier.bonus && (
-            <li className="mt-5 flex flex-col gap-0.5">
-              <span className="font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-cta">
-                Bonus
-              </span>
-              <span className="font-switzer text-[15px] font-light leading-relaxed text-white/80">
-                {tier.bonus}
-              </span>
-            </li>
-          )}
         </ul>
       </div>
 
-      {!tier.bonus && tier.goodFor && (
-        <div className="-mx-7 mt-auto border-t border-white/10 px-7 pt-5">
-          <p className="font-switzer text-xs font-semibold uppercase tracking-[0.2em] text-cta">
-            Good for
+      {(tier.bonus || tier.goodFor) && (
+        <div className="mt-auto pt-2 lg:min-h-[4.5rem]">
+          <p className="font-switzer text-meta font-medium text-cta">
+            {tier.bonus ? "Bonus" : "Good for"}
           </p>
-          <p className="mt-1 font-switzer text-[14px] font-light leading-relaxed text-white/65">
-            {tier.goodFor}
+          <p className="mt-1 font-switzer text-body font-light leading-relaxed text-white/75">
+            {tier.bonus ?? tier.goodFor}
           </p>
         </div>
       )}
@@ -128,10 +109,10 @@ function PricingCard({ tier, index }: { tier: PricingTier; index: number }) {
         plan={`${tier.name} \u2014 ${tier.duration} \u2014 ${tier.price}`}
         data-fab-avoid
         aria-label={`Book your dive — ${tier.name}`}
-        className={`w-full ${!tier.bonus && tier.goodFor ? "" : "mt-auto"} ${
+        className={`w-full ${tier.bonus || tier.goodFor ? "" : "mt-auto"} ${
           tier.popular
-            ? "!border !border-transparent shadow-lg shadow-cta/40"
-            : "!border !border-white/15 !bg-white/[0.06] [backdrop-filter:blur(8px)] hover:!bg-white/[0.12] hover:!text-white hover:!shadow-none"
+            ? ""
+            : "!bg-white/[0.08] !font-medium !text-white hover:!bg-white/[0.14] hover:!text-white"
         }`}
       >
         Choose this course
@@ -161,12 +142,14 @@ export default function Pricing({
     // clip in order to stay contained.
     <section
       id="prices"
-      className="relative flex flex-col items-center gap-6 px-6 py-[40px] md:gap-8 md:px-16 md:pt-[40px] md:pb-[40px] lg:gap-20 lg:pt-28 lg:pb-40 scroll-mt-20"
+      className="relative flex flex-col items-center gap-6 px-6 py-[40px] md:gap-8 md:px-16 md:pt-[40px] md:pb-[40px] lg:gap-20 lg:pt-28 lg:pb-40 scroll-mt-28"
     >
-      {/* One contained glow behind the recommended plan (3rd of 4 columns) -
-          the page's one deliberate mid-page glow moment (with Hero and the
-          final CTA in the footer being the only other two on the whole
-          page), so the emphasis reads as "this one plan", not ambient haze. */}
+      {/* One contained diagonal ray behind the recommended plan (3rd of 4 columns). */}
+      <Blob
+        variant="ray"
+        depth="mid"
+        className="left-[56%] -top-24 h-[560px] w-[320px] -translate-x-1/2 md:h-[700px] md:w-[460px]"
+      />
       <div>
         <div className="relative z-10 flex flex-col items-center gap-10 text-center">
           <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
@@ -181,7 +164,7 @@ export default function Pricing({
               that gap value changed. Living inside the same gap-10 column as
               the heading now, same heading-to-paragraph spacing pattern
               Dry Day Schedule and every other section on the page use. */}
-          <p className="font-switzer text-xs font-medium uppercase tracking-widest text-white/40 md:hidden">
+          <p className="font-switzer text-micro font-normal text-white/45 md:hidden">
             Swipe to compare →
           </p>
         </div>
@@ -203,17 +186,11 @@ export default function Pricing({
           - kept off md/lg so it doesn't touch the desktop/tablet grid, and
           separate from the section gap so it doesn't also reopen the gap
           below the cards, which was intentionally tightened. */}
-      <div className="relative z-10 mt-4 flex w-full gap-4 overflow-x-auto px-1 pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] md:mt-0 md:flex md:grid-cols-none md:divide-x-0 md:divide-y-0 md:overflow-x-auto md:px-1 md:pb-2 lg:grid lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-y-0 lg:divide-white/10 lg:overflow-visible lg:px-0 lg:pb-0">
+      <div className="relative z-10 mt-4 flex w-full items-stretch gap-4 overflow-x-auto px-1 pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10">
         {tiers.map((tier, i) => (
           <div
             key={tier.name}
-            // 82% -> 78% on the true-mobile tier (below sm, where this is a
-            // percentage of the viewport rather than the sm:w-[360px] fixed
-            // card used from sm up) - narrow enough that the next card's
-            // edge is now reliably visible past the current one, so the
-            // "Swipe to compare" hint above becomes a nice-to-have instead
-            // of the only thing telling a visitor there's more to scroll to.
-            className="h-auto w-[78%] shrink-0 snap-start sm:w-[360px] md:h-auto md:w-[360px] md:shrink-0 md:snap-align-none lg:h-full lg:w-auto lg:shrink lg:snap-align-none"
+            className="flex w-[78%] shrink-0 snap-start sm:w-[360px] md:h-full md:w-auto md:shrink lg:snap-align-none"
           >
             <PricingCard tier={tier} index={i} />
           </div>
@@ -227,7 +204,7 @@ export default function Pricing({
       <div className="relative z-10">
         <a
           href={`mailto:${contactEmail}?subject=${encodeURIComponent("Custom training inquiry")}`}
-          className="group/custom inline-flex flex-wrap items-center justify-center gap-x-2 text-center font-switzer text-lg font-light text-white/70 transition hover:text-white"
+          className="group/custom inline-flex flex-wrap items-center justify-center gap-x-2 text-center font-switzer text-body font-light text-white/70 transition hover:text-white"
         >
           <span>Looking for something different?</span>
           <span className="inline-flex items-center gap-1.5 font-medium text-cta underline decoration-cta/40 underline-offset-4 transition group-hover/custom:decoration-cta">

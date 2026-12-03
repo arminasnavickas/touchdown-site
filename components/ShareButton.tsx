@@ -39,7 +39,7 @@ export default function ShareButton({
     <button
       type="button"
       onClick={handleShare}
-      className={`flex items-center gap-1.5 font-switzer text-sm font-medium uppercase tracking-widest text-horizon transition hover:text-cta ${className ?? ""}`}
+      className={`flex items-center gap-1.5 font-switzer text-micro font-medium uppercase tracking-widest text-horizon transition hover:text-cta ${className ?? ""}`}
     >
       {copied ? (
         <>

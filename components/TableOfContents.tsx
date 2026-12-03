@@ -13,7 +13,7 @@ export default function TableOfContents({ headings }: { headings: TocEntry[] }) 
       open
       className="group mb-12 border-l border-dark-ocean-blue/15 pl-6 [&_summary::-webkit-details-marker]:hidden"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-switzer text-xs font-semibold uppercase tracking-[0.25em] text-cta">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-switzer text-micro font-medium uppercase tracking-[0.14em] text-cta">
         In this article
         <span
           aria-hidden
@@ -28,9 +28,9 @@ export default function TableOfContents({ headings }: { headings: TocEntry[] }) 
             <li key={h.slug} className={h.level === 3 ? "ml-6" : ""}>
               <a
                 href={`#${h.slug}`}
-                className="group/toc flex items-baseline gap-3 font-switzer text-base font-light text-dark-ocean-blue/70 transition hover:text-cta"
+                className="group/toc flex items-baseline gap-3 font-switzer text-ui font-light text-dark-ocean-blue/70 transition hover:text-cta"
               >
-                <span className="font-switzer text-xs tabular-nums text-dark-ocean-blue/35 transition group-hover/toc:text-cta">
+                <span className="font-switzer text-micro tabular-nums text-dark-ocean-blue/35 transition group-hover/toc:text-cta">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {h.text}

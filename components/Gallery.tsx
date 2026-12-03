@@ -35,18 +35,19 @@ export default function Gallery({ images }: { images: SitePhoto[] }) {
           each breakpoint, so all 8 are identical in size - no featured or
           larger tiles. shadow-xl separates the floating grid from the hero
           photo it overlaps. */}
-      <div className="relative z-10 grid grid-cols-2 gap-0 overflow-hidden rounded-lg shadow-xl md:grid-cols-4">
+      <div className="relative z-10 grid grid-cols-2 gap-0 overflow-hidden rounded-surface shadow-xl md:grid-cols-4">
         {images.map((photo, i) => (
           <button
             key={i}
             type="button"
             onClick={() => openLightbox(urls, i)}
             aria-label={`View photo ${i + 1} of ${images.length}`}
-            className="group relative h-[160px] cursor-zoom-in overflow-hidden md:h-[190px]"
+            className="group relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden"
           >
             <FadeImage
               src={photo.url}
               alt={`Freediving with Touchdown Freediving, photo ${i + 1} of ${images.length}`}
+              sizes="(max-width: 767px) 46vw, 23vw"
               wrapperClassName="h-full w-full"
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               style={{ objectPosition: photo.position }}
