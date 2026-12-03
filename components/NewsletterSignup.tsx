@@ -95,7 +95,7 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
             disabled={status === "submitting"}
             aria-invalid={status === "error"}
             aria-describedby={status === "error" ? errorId : undefined}
-            className={`w-full min-w-0 rounded-full bg-white/[0.06] px-5 py-3 font-switzer text-body font-light text-white placeholder-white/40 transition-colors focus:bg-white/[0.10] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`w-full min-w-0 rounded-full bg-white/[0.06] px-5 py-2.5 font-switzer text-ui font-light leading-tight text-white placeholder-white/40 transition-colors focus:bg-white/[0.10] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
               status === "error" ? "ring-1 ring-cta/70" : ""
             }`}
           />
@@ -128,9 +128,6 @@ export default function NewsletterSignup({ className = "" }: { className?: strin
           Enter a valid email address.
         </p>
       )}
-      <p className="font-switzer text-micro font-light text-white/40">
-        No spam. Unsubscribe anytime.
-      </p>
     </div>
   );
 }

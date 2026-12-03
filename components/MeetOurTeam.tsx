@@ -209,7 +209,7 @@ export default function MeetOurTeam({
     // intentional.
     <section
       id="team"
-      className="relative flex flex-col items-center gap-14 px-6 py-[40px] md:gap-16 md:px-16 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 px-6 py-12 md:gap-12 md:px-16 md:py-20 scroll-mt-28"
     >
       {/* Top-center, bled upward into Pricing above (same
           later-section-paints-on-top logic as the other seam blobs on this
@@ -227,8 +227,8 @@ export default function MeetOurTeam({
         className="-top-28 left-[18%] h-[500px] w-[300px] md:h-[620px] md:w-[420px]"
       />
       <Reveal>
-        <div className="relative z-10 flex max-w-2xl flex-col items-center gap-4 text-center">
-          <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
+        <div className="relative z-10 flex max-w-2xl flex-col items-center gap-3 text-center">
+          <h2 className="font-switzer text-3xl font-extralight tracking-tight text-white md:text-5xl">
             Behind the practice
           </h2>
           <p className="font-switzer text-body font-light leading-relaxed text-white/70">

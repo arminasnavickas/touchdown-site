@@ -17,7 +17,7 @@ export default function Faq({
   return (
     <section
       id="faq"
-      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 px-6 py-12 md:px-16 md:py-20 scroll-mt-28"
     >
       {/* Top-left, bled upward into whichever section renders directly
           above (Reviews when siteContent.showReviews is on, Meet Our Team
@@ -42,7 +42,7 @@ export default function Faq({
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-10 md:max-w-4xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-start lg:gap-20">
         <Reveal className="w-full lg:sticky lg:top-28">
           <div className="flex w-full flex-col items-center gap-3 text-center lg:items-start lg:text-left">
-            <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
+            <h2 className="font-switzer text-3xl font-extralight tracking-tight text-white md:text-5xl">
               FAQ
             </h2>
             <p className="font-switzer text-body font-light leading-relaxed text-white/70">

@@ -12,10 +12,10 @@ export default function DryDaySchedule({
   subcopy: string;
 }) {
   return (
-    <section id="dry-schedule" className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:gap-12 md:px-16 md:py-16 scroll-mt-28">
+    <section id="dry-schedule" className="relative flex flex-col items-center gap-7 px-6 pb-10 pt-8 md:gap-9 md:px-16 md:pb-14 md:pt-10 scroll-mt-28">
       <Reveal>
-        <div className="relative z-10 flex max-w-2xl flex-col items-center gap-4 text-center">
-          <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
+        <div className="relative z-10 flex max-w-2xl flex-col items-center gap-3 text-center">
+          <h2 className="font-switzer text-2xl font-light tracking-tight text-white md:text-4xl">
             {heading}
           </h2>
           <p className="font-switzer text-body font-light leading-relaxed text-white/70">

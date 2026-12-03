@@ -44,7 +44,7 @@ export default function OurFacility({
   return (
     <section
       id="facility"
-      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 md:py-16 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 px-6 py-12 md:gap-14 md:px-16 md:py-24 scroll-mt-28"
     >
       {/* Shallow diagonal light beam entering above the training facility */}
       <Blob
@@ -62,7 +62,7 @@ export default function OurFacility({
 
         {images.length > 0 && (
           <div
-            className="mt-6 grid grid-cols-1 gap-6 md:mt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,min(40rem,44vw))] md:items-center md:gap-x-10 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-x-16"
+            className="mt-6 grid grid-cols-1 gap-6 md:mt-0 md:grid-cols-2 md:items-start md:gap-x-10 lg:grid-cols-[minmax(0,704px)_minmax(0,1fr)] lg:gap-x-16"
             onKeyDown={onArrowKeys}
           >
             <div className="flex w-full flex-col gap-2.5 md:gap-3">
@@ -122,7 +122,7 @@ export default function OurFacility({
               )}
             </div>
 
-            <div className="flex flex-col gap-5 md:gap-6">
+            <div className="flex w-full flex-col gap-5 md:gap-6">
               <h2 className="hidden font-switzer text-4xl font-extralight tracking-tight text-white md:block md:text-6xl">
                 {heading}
               </h2>

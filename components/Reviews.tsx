@@ -171,7 +171,7 @@ export default function Reviews({
   return (
     <section
       id="reviews"
-      className="relative flex flex-col items-center gap-12 overflow-x-clip pb-[32px] pt-[64px] md:pb-[80px] md:pt-[96px] md:gap-20 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 overflow-x-clip py-12 md:gap-12 md:py-20 scroll-mt-28"
     >
       <Blob
         variant="ray"
@@ -179,8 +179,8 @@ export default function Reviews({
         className="-top-24 right-[8%] h-[480px] w-[280px] md:h-[600px] md:w-[420px]"
       />
       <div>
-        <div className="relative z-10 flex flex-col items-center gap-4 px-6 text-center md:px-16">
-          <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
+        <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center md:px-16">
+          <h2 className="font-switzer text-3xl font-extralight tracking-tight text-white md:text-5xl">
             Reviews
           </h2>
           <p className="font-switzer text-body font-light leading-relaxed text-white/70">

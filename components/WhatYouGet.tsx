@@ -15,9 +15,9 @@ export default function WhatYouGet({
     // down from the site's flat py-20/gap-14 so a handful of short
     // title/copy rows doesn't sit inside as much empty space as the bigger
     // sections around it.
-    <section className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 md:py-16">
+    <section className="relative flex flex-col items-center gap-7 px-6 py-10 md:gap-9 md:px-16 md:py-14">
       <Reveal className="relative z-10">
-        <h2 className="text-center font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
+        <h2 className="text-center font-switzer text-2xl font-light tracking-tight text-white md:text-4xl">
           {heading}
         </h2>
       </Reveal>
@@ -31,7 +31,7 @@ export default function WhatYouGet({
       <div className="relative z-10 w-full max-w-4xl divide-y divide-white/10">
         {items.map((item, i) => (
           <Reveal key={item.title} delay={i * 80}>
-            <div className="grid grid-cols-1 items-center gap-4 py-10 md:grid-cols-2 md:gap-12">
+            <div className="grid grid-cols-1 items-center gap-4 py-7 md:grid-cols-2 md:gap-12 md:py-8">
               <p className="font-switzer text-2xl font-medium leading-none tracking-tight text-white md:text-3xl">
                 <TypewriterText text={item.title} />
               </p>

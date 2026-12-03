@@ -127,7 +127,7 @@ export default function HowItWorks({
     // it reads as a bigger beat than the supporting sections around it.
     <section
       id="courses"
-      className="relative flex flex-col items-center gap-14 overflow-hidden px-6 py-[40px] md:px-16 md:py-28 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 overflow-hidden px-6 py-12 md:gap-14 md:px-16 md:py-24 scroll-mt-28"
     >
       {/* Glow removed - the numbered rail and photography carry this
           section on their own; the page's three deliberate glow moments are

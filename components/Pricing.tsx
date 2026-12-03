@@ -142,7 +142,7 @@ export default function Pricing({
     // clip in order to stay contained.
     <section
       id="prices"
-      className="relative flex flex-col items-center gap-6 px-6 py-[40px] md:gap-8 md:px-16 md:pt-[40px] md:pb-[40px] lg:gap-20 lg:pt-28 lg:pb-40 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 px-6 py-14 md:gap-14 md:px-16 md:py-24 lg:py-28 scroll-mt-28"
     >
       {/* One contained diagonal ray behind the recommended plan (3rd of 4 columns). */}
       <Blob
@@ -151,7 +151,7 @@ export default function Pricing({
         className="left-[56%] -top-24 h-[560px] w-[320px] -translate-x-1/2 md:h-[700px] md:w-[460px]"
       />
       <div>
-        <div className="relative z-10 flex flex-col items-center gap-10 text-center">
+        <div className="relative z-10 flex flex-col items-center gap-3 text-center">
           <h2 className="font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
             Pricing
           </h2>
@@ -177,16 +177,14 @@ export default function Pricing({
           -start removed (was preventing the cards from stretching to match
           row height) so the grid's default stretch behavior, plus h-full on
           both the Reveal wrapper and the card itself, makes every card in a
-          row exactly as tall as its tallest sibling. A thin shared divider
-          column-to-column (divide-x) reinforces the "programme catalogue"
-          feel now that the cards no longer carry their own boxed
-          border/shadow. */}
+          row exactly as tall as its tallest sibling, separated cleanly by
+          consistent grid gaps without column dividers. */}
       {/* mt-4 (mobile only) is extra space on top of the section's own
           gap-6, just for this one gap between the swipe hint and the cards
           - kept off md/lg so it doesn't touch the desktop/tablet grid, and
           separate from the section gap so it doesn't also reopen the gap
           below the cards, which was intentionally tightened. */}
-      <div className="relative z-10 mt-4 flex w-full items-stretch gap-4 overflow-x-auto px-1 pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10">
+      <div className="relative z-10 mt-4 flex w-full items-stretch gap-4 overflow-x-auto px-1 pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
         {tiers.map((tier, i) => (
           <div
             key={tier.name}

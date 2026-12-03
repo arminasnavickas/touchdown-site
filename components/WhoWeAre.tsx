@@ -22,7 +22,7 @@ export default function WhoWeAre({
   return (
     <section
       id="about-us"
-      className="relative flex flex-col items-center gap-10 px-6 py-[40px] md:px-16 md:py-20 lg:flex-row lg:items-center lg:justify-between lg:gap-16 scroll-mt-28"
+      className="relative flex flex-col items-center gap-10 px-6 py-12 md:px-16 md:py-24 lg:flex-row lg:items-center lg:justify-between lg:gap-16 scroll-mt-28"
     >
       {/* Diagonal surface light beams entering from above near shallow depth */}
       <Blob

@@ -65,13 +65,13 @@ export default function TrainingRhythm({
     // moved down to match.
     <section
       id="schedule"
-      className="relative flex flex-col items-center gap-8 px-6 py-[40px] md:gap-10 md:px-16 md:py-16 scroll-mt-28"
+      className="relative flex flex-col items-center gap-7 px-6 pb-8 pt-10 md:gap-9 md:px-16 md:pb-10 md:pt-16 scroll-mt-28"
     >
       <div>
         <div className="relative z-10 flex flex-col items-center gap-3 text-center">
           {/* "The training system · Part 01" kicker removed - this section
               no longer frames itself as part of a numbered system. */}
-          <h2 className="text-center font-switzer text-4xl font-extralight tracking-tight text-white md:text-6xl">
+          <h2 className="text-center font-switzer text-2xl font-light tracking-tight text-white md:text-4xl">
             {heading}
           </h2>
         </div>

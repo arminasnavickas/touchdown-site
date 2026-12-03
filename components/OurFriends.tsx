@@ -21,7 +21,7 @@ export default function OurFriends({
     // padding tier alongside Water/Dry Day Schedule, Weekly Training
     // Rhythm, and What You Get, matching this section's own comment above
     // ("understated supporting beat treatment used by What You Get").
-    <section className="relative flex flex-col items-center gap-10 overflow-hidden px-6 py-14 md:px-16 md:py-16">
+    <section className="relative flex flex-col items-center gap-8 overflow-hidden px-6 py-10 md:px-16 md:py-12">
       <Reveal className="w-full">
         {/* A fixed grid (one column per logo) always lays out on a single
             row, no matter the viewport width or how many logos there are -
